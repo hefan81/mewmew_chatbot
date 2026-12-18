@@ -1,0 +1,289 @@
+{"id": "t01_01", "task": "strip_bot_prefix", "input": {"text": "喵喵：你好"}, "expected": "你好"}
+{"id": "t01_02", "task": "strip_bot_prefix", "input": {"text": "喵喵: 你好\n喵喵：再见"}, "expected": "你好\n再见"}
+{"id": "t01_03", "task": "strip_bot_prefix", "input": {"text": "普通文本：没有前缀"}, "expected": "普通文本：没有前缀"}
+{"id": "t01_04", "task": "strip_bot_prefix", "input": {"text": "喵喵：喵喵：重复"}, "expected": "重复"}
+{"id": "t01_05", "task": "strip_bot_prefix", "input": {"text": "  \n喵喵：前导空白"}, "expected": "前导空白"}
+{"id": "t01_06", "task": "strip_bot_prefix", "input": {"text": "回答里的喵喵：不是前缀"}, "expected": "回答里的喵喵：不是前缀"}
+{"id": "t01_07", "task": "strip_bot_prefix", "input": {"text": "喵喵："}, "expected": ""}
+{"id": "t01_08", "task": "strip_bot_prefix", "input": {"text": "喵喵：第一行\n第二行"}, "expected": "第一行\n第二行"}
+{"id": "t02_01", "task": "strip_echo_prefix", "input": {"text": "w：相当皇帝了", "user_text": "相当皇帝了"}, "expected": "相当皇帝了"}
+{"id": "t02_02", "task": "strip_echo_prefix", "input": {"text": "相当皇帝了：相当皇帝了", "user_text": "相当皇帝了"}, "expected": "相当皇帝了"}
+{"id": "t02_03", "task": "strip_echo_prefix", "input": {"text": "喵喵：你好", "user_text": "别的"}, "expected": "喵喵：你好"}
+{"id": "t02_04", "task": "strip_echo_prefix", "input": {"text": "abc：以用户话开头", "user_text": "以用户话开头"}, "expected": "以用户话开头"}
+{"id": "t02_05", "task": "strip_echo_prefix", "input": {"text": "a：用户\nb：用户", "user_text": "用户"}, "expected": "用户\n用户"}
+{"id": "t02_06", "task": "strip_echo_prefix", "input": {"text": "用户：回答", "user_text": "用户"}, "expected": "回答"}
+{"id": "t02_07", "task": "strip_echo_prefix", "input": {"text": "话题：正文", "user_text": "用户"}, "expected": "话题：正文"}
+{"id": "t02_08", "task": "strip_echo_prefix", "input": {"text": "w：相当皇帝了", "user_text": ""}, "expected": "w：相当皇帝了"}
+{"id": "t03_01", "task": "extract_after_think_tag", "input": {"text": "思考过程</think>\n\n喵喵：答案"}, "expected": "答案"}
+{"id": "t03_02", "task": "extract_after_think_tag", "input": {"text": "没有标签的回答"}, "expected": "没有标签的回答"}
+{"id": "t03_03", "task": "extract_after_think_tag", "input": {"text": "前文</think>后续"}, "expected": "后续"}
+{"id": "t03_04", "task": "extract_after_think_tag", "input": {"text": "一</think>二"}, "expected": "二"}
+{"id": "t03_05", "task": "extract_after_think_tag", "input": {"text": "  答案"}, "expected": "答案"}
+{"id": "t03_06", "task": "extract_after_think_tag", "input": {"text": "前w：原话", "echo_text": "原话"}, "expected": "原话"}
+{"id": "t04_01", "task": "clean_cq_codes", "input": {"text": "你好[CQ:face,id=1]世界"}, "expected": "你好世界"}
+{"id": "t04_02", "task": "clean_cq_codes", "input": {"text": "[CQ:at,qq=12345] 你好"}, "expected": "@12345 你好"}
+{"id": "t04_03", "task": "clean_cq_codes", "input": {"text": "[CQ:image,file=a.jpg]看这个"}, "expected": "看这个"}
+{"id": "t04_04", "task": "clean_cq_codes", "input": {"text": "[CQ:at,qq=123,name=abc]"}, "expected": "@123"}
+{"id": "t04_05", "task": "clean_cq_codes", "input": {"text": "  [CQ:reply,id=1]内容  "}, "expected": "内容"}
+{"id": "t04_06", "task": "clean_cq_codes", "input": {"text": "没有CQ"}, "expected": "没有CQ"}
+{"id": "t04_07", "task": "clean_cq_codes", "input": {"text": "[CQ:at,qq=abc]"}, "expected": ""}
+{"id": "t05_01", "task": "extract_links", "input": {"text": "看 https://example.com/a 和 http://example.org/b"}, "expected": ["https://example.com/a", "http://example.org/b"]}
+{"id": "t05_02", "task": "extract_links", "input": {"text": "链接https://example.com/x，后面中文"}, "expected": ["https://example.com/x"]}
+{"id": "t05_03", "task": "extract_links", "input": {"text": "[CQ:image,file=https://img.example.com/a.jpg] 正文 https://example.com/page"}, "expected": ["https://example.com/page"]}
+{"id": "t05_04", "task": "extract_links", "input": {"text": "https://example.com/a.jpg 和 https://example.com/a?x=1"}, "expected": ["https://example.com/a?x=1"]}
+{"id": "t05_05", "task": "extract_links", "input": {"text": "看 https://example.com/a 重复 https://example.com/a https://example.com/b", "limit": 2}, "expected": ["https://example.com/a", "https://example.com/b"]}
+{"id": "t05_06", "task": "extract_links", "input": {"text": "https://example.com/a)"}, "expected": ["https://example.com/a"]}
+{"id": "t05_07", "task": "extract_links", "input": {"text": "https://example.com/page?x=1&amp;y=2"}, "expected": ["https://example.com/page?x=1&y=2"]}
+{"id": "t05_08", "task": "extract_links", "input": {"text": "没有链接"}, "expected": []}
+{"id": "t06_01", "task": "split_into_sentences", "input": {"text": "第一句喵~第二句喵~"}, "expected": ["第一句喵~", "第二句喵~"]}
+{"id": "t06_02", "task": "split_into_sentences", "input": {"text": "看看这个喵~！然后呢"}, "expected": ["看看这个喵~！", "然后呢"]}
+{"id": "t06_03", "task": "split_into_sentences", "input": {"text": "开场白喵~~后续"}, "expected": ["开场白喵~~", "后续"]}
+{"id": "t06_04", "task": "split_into_sentences", "input": {"text": "只有一句喵～"}, "expected": ["只有一句喵～"]}
+{"id": "t06_05", "task": "split_into_sentences", "input": {"text": "喵~喵~"}, "expected": ["喵~", "喵~"]}
+{"id": "t06_06", "task": "split_into_sentences", "input": {"text": "没有波浪线"}, "expected": ["没有波浪线"]}
+{"id": "t06_07", "task": "split_into_sentences", "input": {"text": ""}, "expected": []}
+{"id": "t06_08", "task": "split_into_sentences", "input": {"text": "尾句喵~"}, "expected": ["尾句喵~"]}
+{"id": "t07_01", "task": "ensure_meow_tail", "input": {"text": "你好"}, "expected": "你好喵~"}
+{"id": "t07_02", "task": "ensure_meow_tail", "input": {"text": "你好~"}, "expected": "你好~喵~"}
+{"id": "t07_03", "task": "ensure_meow_tail", "input": {"text": "你好喵"}, "expected": "你好喵~"}
+{"id": "t07_04", "task": "ensure_meow_tail", "input": {"text": "你好喵~"}, "expected": "你好喵~"}
+{"id": "t07_05", "task": "ensure_meow_tail", "input": {"text": "你好喵~喵～"}, "expected": "你好喵~"}
+{"id": "t07_06", "task": "ensure_meow_tail", "input": {"text": "你好喵！"}, "expected": "你好喵~！"}
+{"id": "t07_07", "task": "ensure_meow_tail", "input": {"text": "你好！"}, "expected": "你好喵~！"}
+{"id": "t07_08", "task": "ensure_meow_tail", "input": {"text": "。"}, "expected": "。喵~"}
+{"id": "t07_09", "task": "ensure_meow_tail", "input": {"text": "短梗", "allow_bare": true}, "expected": "短梗"}
+{"id": "t07_10", "task": "ensure_meow_tail", "input": {"text": "这是一个完整的长句子来测试活人感是否保持原样？", "allow_bare": true}, "expected": "这是一个完整的长句子来测试活人感是否保持原样？"}
+{"id": "t07_11", "task": "ensure_meow_tail", "input": {"text": "喵喵喵~"}, "expected": "喵喵喵~"}
+{"id": "t07_12", "task": "ensure_meow_tail", "input": {"text": ""}, "expected": ""}
+{"id": "t08_01", "task": "has_reminder_intent", "input": {"text": "明天早上8点提醒我开会"}, "expected": true}
+{"id": "t08_02", "task": "has_reminder_intent", "input": {"text": "30分钟后叫我"}, "expected": true}
+{"id": "t08_03", "task": "has_reminder_intent", "input": {"text": "帮我设个闹钟"}, "expected": true}
+{"id": "t08_04", "task": "has_reminder_intent", "input": {"text": "记得叫我起床"}, "expected": true}
+{"id": "t08_05", "task": "has_reminder_intent", "input": {"text": "今天下午三点开会"}, "expected": true}
+{"id": "t08_06", "task": "has_reminder_intent", "input": {"text": "我想听个笑话"}, "expected": false}
+{"id": "t08_07", "task": "has_reminder_intent", "input": {"text": "明天会更好"}, "expected": false}
+{"id": "t08_08", "task": "has_reminder_intent", "input": {"text": ""}, "expected": false}
+{"id": "t09_01", "task": "looks_hard_task", "input": {"text": "帮我写一个Python脚本"}, "expected": true}
+{"id": "t09_02", "task": "looks_hard_task", "input": {"text": "这段代码报错了，帮我看看"}, "expected": true}
+{"id": "t09_03", "task": "looks_hard_task", "input": {"text": "请解释一下快速排序的原理"}, "expected": true}
+{"id": "t09_04", "task": "looks_hard_task", "input": {"text": "```python\nprint(1)\n```"}, "expected": true}
+{"id": "t09_05", "task": "looks_hard_task", "input": {"text": "把 123+456 算一下"}, "expected": false}
+{"id": "t09_06", "task": "looks_hard_task", "input": {"text": "今天天气不错"}, "expected": false}
+{"id": "t09_07", "task": "looks_hard_task", "input": {"text": "你觉得新架构怎么样"}, "expected": false}
+{"id": "t09_08", "task": "looks_hard_task", "input": {"text": "今天写代码好累"}, "expected": false}
+{"id": "t09_09", "task": "looks_hard_task", "input": {"text": "怎么和女朋友道歉，有什么好办法吗"}, "expected": false}
+{"id": "t09_10", "task": "looks_hard_task", "input": {"text": "今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天今天"}, "expected": true}
+{"id": "t09_11", "task": "looks_hard_task", "input": {"text": "今天加班到好晚，累死了，回家直接睡"}, "expected": false}
+{"id": "t10_01", "task": "parse_local_datetime", "input": {"text": "2026-11-29 20:00"}, "expected": "2026-11-29 20:00:00"}
+{"id": "t10_02", "task": "parse_local_datetime", "input": {"text": "2026/11/29 20:00:30"}, "expected": "2026-11-29 20:00:30"}
+{"id": "t10_03", "task": "parse_local_datetime", "input": {"text": "2026-11-29T08:05"}, "expected": "2026-11-29 08:05:00"}
+{"id": "t10_04", "task": "parse_local_datetime", "input": {"text": "2026-1-2 3:04"}, "expected": "2026-01-02 03:04:00"}
+{"id": "t10_05", "task": "parse_local_datetime", "input": {"text": "2026-11-29 20:00 北京时间"}, "expected": "2026-11-29 20:00:00"}
+{"id": "t10_06", "task": "parse_local_datetime", "input": {"text": "明天晚上八点"}, "expected": null}
+{"id": "t10_07", "task": "parse_local_datetime", "input": {"text": "2026-02-30 20:00"}, "expected": null}
+{"id": "t10_08", "task": "parse_local_datetime", "input": {"text": ""}, "expected": null}
+{"id": "t11_01", "task": "extract_slang_token", "input": {"text": "yyds"}, "expected": ""}
+{"id": "t11_02", "task": "extract_slang_token", "input": {"text": "nbcs"}, "expected": "nbcs"}
+{"id": "t11_03", "task": "extract_slang_token", "input": {"text": "NBCS"}, "expected": "nbcs"}
+{"id": "t11_04", "task": "extract_slang_token", "input": {"text": "ohhhhh"}, "expected": "ohhhhh"}
+{"id": "t11_05", "task": "extract_slang_token", "input": {"text": "abc123"}, "expected": "abc123"}
+{"id": "t11_06", "task": "extract_slang_token", "input": {"text": "AB"}, "expected": "ab"}
+{"id": "t11_07", "task": "extract_slang_token", "input": {"text": "666"}, "expected": ""}
+{"id": "t11_08", "task": "extract_slang_token", "input": {"text": "@小明 nbcs"}, "expected": "nbcs"}
+{"id": "t11_09", "task": "extract_slang_token", "input": {"text": "[CQ:at,qq=1] ABC"}, "expected": "abc"}
+{"id": "t11_10", "task": "extract_slang_token", "input": {"text": "hello world"}, "expected": ""}
+{"id": "t11_11", "task": "extract_slang_token", "input": {"text": "xswl！"}, "expected": ""}
+{"id": "t12_01", "task": "should_keep_bare_reply", "input": {"text": "确实"}, "expected": true}
+{"id": "t12_02", "task": "should_keep_bare_reply", "input": {"text": "草"}, "expected": true}
+{"id": "t12_03", "task": "should_keep_bare_reply", "input": {"text": "你说得对"}, "expected": true}
+{"id": "t12_04", "task": "should_keep_bare_reply", "input": {"text": "这个问题我没有办法回答，因为信息不足，你能再补充一下吗"}, "expected": false}
+{"id": "t12_05", "task": "should_keep_bare_reply", "input": {"text": "你怎么这样？"}, "expected": true}
+{"id": "t12_06", "task": "should_keep_bare_reply", "input": {"text": "这是一段超过二十四个字符的普通陈述句，没有任何标点"}, "expected": false}
+{"id": "t12_07", "task": "should_keep_bare_reply", "input": {"text": "```python\nprint(1)\n```"}, "expected": false}
+{"id": "t12_08", "task": "should_keep_bare_reply", "input": {"text": "看这个 https://example.com"}, "expected": false}
+{"id": "t12_09", "task": "should_keep_bare_reply", "input": {"text": "喵~"}, "expected": false}
+{"id": "t12_10", "task": "should_keep_bare_reply", "input": {"text": "[表情包:开心]"}, "expected": true}
+{"id": "t13_01", "task": "is_public_http_url", "input": {"url": "https://example.com/page"}, "expected": true}
+{"id": "t13_02", "task": "is_public_http_url", "input": {"url": "http://127.0.0.1:8080"}, "expected": false}
+{"id": "t13_03", "task": "is_public_http_url", "input": {"url": "http://10.0.0.5/a"}, "expected": false}
+{"id": "t13_04", "task": "is_public_http_url", "input": {"url": "http://192.168.1.1"}, "expected": false}
+{"id": "t13_05", "task": "is_public_http_url", "input": {"url": "http://localhost:3000"}, "expected": false}
+{"id": "t13_06", "task": "is_public_http_url", "input": {"url": "ftp://example.com"}, "expected": false}
+{"id": "t13_07", "task": "is_public_http_url", "input": {"url": "not a url"}, "expected": false}
+{"id": "t13_08", "task": "is_public_http_url", "input": {"url": "http://172.32.0.1"}, "expected": true}
+{"id": "t13_09", "task": "is_public_http_url", "input": {"url": "http://169.254.169.254/latest"}, "expected": false}
+{"id": "t13_10", "task": "is_public_http_url", "input": {"url": "http://[::1]/"}, "expected": false}
+{"id": "t13_11", "task": "is_public_http_url", "input": {"url": "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}, "expected": false}
+{"id": "t13_12", "task": "is_public_http_url", "input": {"url": "http://foo.local"}, "expected": false}
+{"id": "t14_01", "task": "extract_meme_mark", "input": {"text": "今天好开心 [表情包:开心]"}, "expected": ["今天好开心", "开心"]}
+{"id": "t14_02", "task": "extract_meme_mark", "input": {"text": "只发图[表情包：惊讶]"}, "expected": ["只发图", "惊讶"]}
+{"id": "t14_03", "task": "extract_meme_mark", "input": {"text": "【meme:无语】正文"}, "expected": ["正文", "无语"]}
+{"id": "t14_04", "task": "extract_meme_mark", "input": {"text": "没有标记"}, "expected": ["没有标记", ""]}
+{"id": "t14_05", "task": "extract_meme_mark", "input": {"text": "第一行\n[表情包:笑]\n第二行"}, "expected": ["第一行\n第二行", "笑"]}
+{"id": "t14_06", "task": "extract_meme_mark", "input": {"text": "[表情包:开心][表情包:难过]"}, "expected": ["", "开心"]}
+{"id": "t14_07", "task": "extract_meme_mark", "input": {"text": "文字[表情包: 开心 ]"}, "expected": ["文字", "开心"]}
+{"id": "t14_08", "task": "extract_meme_mark", "input": {"text": ""}, "expected": ["", ""]}
+{"id": "t15_01", "task": "looks_like_question", "input": {"text": "今天天气怎么样？"}, "expected": true}
+{"id": "t15_02", "task": "looks_like_question", "input": {"text": "你能帮我看看吗"}, "expected": true}
+{"id": "t15_03", "task": "looks_like_question", "input": {"text": "这是什么"}, "expected": true}
+{"id": "t15_04", "task": "looks_like_question", "input": {"text": "怎么安装"}, "expected": true}
+{"id": "t15_05", "task": "looks_like_question", "input": {"text": "帮我写个代码"}, "expected": true}
+{"id": "t15_06", "task": "looks_like_question", "input": {"text": "今天天气不错"}, "expected": false}
+{"id": "t15_07", "task": "looks_like_question", "input": {"text": "我知道怎么做"}, "expected": false}
+{"id": "t15_08", "task": "looks_like_question", "input": {"text": "谁在外面"}, "expected": true}
+{"id": "t15_09", "task": "looks_like_question", "input": {"text": "你吃饭了吗"}, "expected": true}
+{"id": "t15_10", "task": "looks_like_question", "input": {"text": "没有疑问"}, "expected": false}
+{"id": "t15_11", "task": "looks_like_question", "input": {"text": "好的"}, "expected": false}
+{"id": "t15_12", "task": "looks_like_question", "input": {"text": "?"}, "expected": true}
+{"id": "t16_01", "task": "is_meow_noise", "input": {"text": "喵~"}, "expected": true}
+{"id": "t16_02", "task": "is_meow_noise", "input": {"text": "喵～！"}, "expected": true}
+{"id": "t16_03", "task": "is_meow_noise", "input": {"text": "喵喵喵"}, "expected": true}
+{"id": "t16_04", "task": "is_meow_noise", "input": {"text": "喵~ 好吧"}, "expected": false}
+{"id": "t16_05", "task": "is_meow_noise", "input": {"text": ""}, "expected": true}
+{"id": "t16_06", "task": "is_meow_noise", "input": {"text": "。"}, "expected": true}
+{"id": "t16_07", "task": "is_meow_noise", "input": {"text": "?"}, "expected": true}
+{"id": "t16_08", "task": "is_meow_noise", "input": {"text": "喵喵：你好"}, "expected": false}
+{"id": "t17_01", "task": "unlimited_command", "input": {"text": "解除限制"}, "expected": true}
+{"id": "t17_02", "task": "unlimited_command", "input": {"text": "开启解除限制喵~"}, "expected": true}
+{"id": "t17_03", "task": "unlimited_command", "input": {"text": "关闭解除限制"}, "expected": false}
+{"id": "t17_04", "task": "unlimited_command", "input": {"text": "/解除限制关闭"}, "expected": false}
+{"id": "t17_05", "task": "unlimited_command", "input": {"text": "取消解除限制"}, "expected": false}
+{"id": "t17_06", "task": "unlimited_command", "input": {"text": "解除限制状态"}, "expected": null}
+{"id": "t17_07", "task": "unlimited_command", "input": {"text": "解除限制关"}, "expected": false}
+{"id": "t17_08", "task": "unlimited_command", "input": {"text": "无限制模式"}, "expected": true}
+{"id": "t17_09", "task": "unlimited_command", "input": {"text": "退出解除限制"}, "expected": false}
+{"id": "t17_10", "task": "unlimited_command", "input": {"text": "我觉得解除限制模式其实挺有意思的"}, "expected": null}
+{"id": "t17_11", "task": "unlimited_command", "input": {"text": "关闭无限制模式"}, "expected": false}
+{"id": "t17_12", "task": "unlimited_command", "input": {"text": "没有命令"}, "expected": null}
+{"id": "t17_13", "task": "unlimited_command", "input": {"text": "解除限制查询"}, "expected": null}
+{"id": "t18_01", "task": "unlimited_status", "input": {"text": "解除限制状态"}, "expected": true}
+{"id": "t18_02", "task": "unlimited_status", "input": {"text": "查询解除限制状态"}, "expected": true}
+{"id": "t18_03", "task": "unlimited_status", "input": {"text": "解除限制开了吗"}, "expected": true}
+{"id": "t18_04", "task": "unlimited_status", "input": {"text": "无限制状态"}, "expected": true}
+{"id": "t18_05", "task": "unlimited_status", "input": {"text": "解除限制"}, "expected": false}
+{"id": "t18_06", "task": "unlimited_status", "input": {"text": "关闭解除限制"}, "expected": false}
+{"id": "t18_07", "task": "unlimited_status", "input": {"text": "普通聊天"}, "expected": false}
+{"id": "t18_08", "task": "unlimited_status", "input": {"text": "/解除限制查询喵~"}, "expected": true}
+{"id": "t19_01", "task": "unlimited_passive", "input": {"unlimited_mode": false, "is_at_bot": false, "starts_with_mm": false, "starts_with_mmm": false, "is_user_active": false}, "expected": false}
+{"id": "t19_02", "task": "unlimited_passive", "input": {"unlimited_mode": true, "is_at_bot": true, "starts_with_mm": false, "starts_with_mmm": false, "is_user_active": false}, "expected": false}
+{"id": "t19_03", "task": "unlimited_passive", "input": {"unlimited_mode": true, "is_at_bot": false, "starts_with_mm": true, "starts_with_mmm": false, "is_user_active": false}, "expected": false}
+{"id": "t19_04", "task": "unlimited_passive", "input": {"unlimited_mode": true, "is_at_bot": false, "starts_with_mm": false, "starts_with_mmm": true, "is_user_active": false}, "expected": false}
+{"id": "t19_05", "task": "unlimited_passive", "input": {"unlimited_mode": true, "is_at_bot": false, "starts_with_mm": false, "starts_with_mmm": false, "is_user_active": true}, "expected": false}
+{"id": "t19_06", "task": "unlimited_passive", "input": {"unlimited_mode": true, "is_at_bot": false, "starts_with_mm": false, "starts_with_mmm": false, "is_user_active": false}, "expected": true}
+{"id": "t19_07", "task": "unlimited_passive", "input": {"unlimited_mode": false, "is_at_bot": false, "starts_with_mm": false, "starts_with_mmm": false, "is_user_active": false}, "expected": false}
+{"id": "t19_08", "task": "unlimited_passive", "input": {"unlimited_mode": true, "is_at_bot": true, "starts_with_mm": true, "starts_with_mmm": true, "is_user_active": true}, "expected": false}
+{"id": "t20_01", "task": "pending_follow_needs_judge", "input": {"has_pending_image": false, "has_text": true, "is_at_bot": false, "starts_with_mm": false, "starts_with_mmm": false}, "expected": false}
+{"id": "t20_02", "task": "pending_follow_needs_judge", "input": {"has_pending_image": true, "has_text": false, "is_at_bot": false, "starts_with_mm": false, "starts_with_mmm": false}, "expected": false}
+{"id": "t20_03", "task": "pending_follow_needs_judge", "input": {"has_pending_image": true, "has_text": true, "is_at_bot": true, "starts_with_mm": false, "starts_with_mmm": false}, "expected": false}
+{"id": "t20_04", "task": "pending_follow_needs_judge", "input": {"has_pending_image": true, "has_text": true, "is_at_bot": false, "starts_with_mm": true, "starts_with_mmm": false}, "expected": false}
+{"id": "t20_05", "task": "pending_follow_needs_judge", "input": {"has_pending_image": true, "has_text": true, "is_at_bot": false, "starts_with_mm": false, "starts_with_mmm": true}, "expected": false}
+{"id": "t20_06", "task": "pending_follow_needs_judge", "input": {"has_pending_image": true, "has_text": true, "is_at_bot": false, "starts_with_mm": false, "starts_with_mmm": false}, "expected": true}
+{"id": "t20_07", "task": "pending_follow_needs_judge", "input": {"has_pending_image": false, "has_text": false, "is_at_bot": false, "starts_with_mm": false, "starts_with_mmm": false}, "expected": false}
+{"id": "t21_01", "task": "looks_technical", "input": {"text": "404报错怎么解决"}, "expected": true}
+{"id": "t21_02", "task": "looks_technical", "input": {"text": "Traceback most recent call last"}, "expected": true}
+{"id": "t21_03", "task": "looks_technical", "input": {"text": "我的VPN连不上"}, "expected": true}
+{"id": "t21_04", "task": "looks_technical", "input": {"text": "今天吃什么"}, "expected": false}
+{"id": "t21_05", "task": "looks_technical", "input": {"text": "这个API返回500"}, "expected": true}
+{"id": "t21_06", "task": "looks_technical", "input": {"text": "Python脚本跑不起来"}, "expected": true}
+{"id": "t21_07", "task": "looks_technical", "input": {"text": "哈哈哈哈哈"}, "expected": false}
+{"id": "t21_08", "task": "looks_technical", "input": {"text": "帮我看看这个插件"}, "expected": true}
+{"id": "t21_09", "task": "looks_technical", "input": {"text": "我买了个新手机"}, "expected": false}
+{"id": "t21_10", "task": "looks_technical", "input": {"text": "Docker容器启动失败"}, "expected": true}
+{"id": "t22_01", "task": "looks_like_image_edit", "input": {"text": "把这张图改成水彩风格"}, "expected": true}
+{"id": "t22_02", "task": "looks_like_image_edit", "input": {"text": "帮我换个背景"}, "expected": true}
+{"id": "t22_03", "task": "looks_like_image_edit", "input": {"text": "生成一张头像"}, "expected": true}
+{"id": "t22_04", "task": "looks_like_image_edit", "input": {"text": "这张图好看吗"}, "expected": false}
+{"id": "t22_05", "task": "looks_like_image_edit", "input": {"text": "把图放大一点"}, "expected": true}
+{"id": "t22_06", "task": "looks_like_image_edit", "input": {"text": "去掉水印"}, "expected": true}
+{"id": "t22_07", "task": "looks_like_image_edit", "input": {"text": "画成动漫风"}, "expected": true}
+{"id": "t22_08", "task": "looks_like_image_edit", "input": {"text": "今天天气不错"}, "expected": false}
+{"id": "t22_09", "task": "looks_like_image_edit", "input": {"text": "加个滤镜"}, "expected": true}
+{"id": "t22_10", "task": "looks_like_image_edit", "input": {"text": "这是什么"}, "expected": false}
+{"id": "t22_11", "task": "looks_like_image_edit", "input": {"text": "帮我看看这张图"}, "expected": false}
+{"id": "t22_12", "task": "looks_like_image_edit", "input": {"text": "把它做成表情包"}, "expected": true}
+{"id": "t23_01", "task": "rvc_match_command", "input": {"text": "翻唱 晴天"}, "expected": ["翻唱", "晴天"]}
+{"id": "t23_02", "task": "rvc_match_command", "input": {"text": "翻唱《晴天》"}, "expected": ["翻唱", "《晴天》"]}
+{"id": "t23_03", "task": "rvc_match_command", "input": {"text": "翻唱链接https://example.com/a"}, "expected": ["翻唱链接", "https://example.com/a"]}
+{"id": "t23_04", "task": "rvc_match_command", "input": {"text": "翻唱了个啥"}, "expected": null}
+{"id": "t23_05", "task": "rvc_match_command", "input": {"text": "翻唱起来"}, "expected": null}
+{"id": "t23_06", "task": "rvc_match_command", "input": {"text": "帮我翻唱晴天"}, "expected": null}
+{"id": "t23_07", "task": "rvc_match_command", "input": {"text": "翻唱 晴天 - 周杰伦"}, "expected": ["翻唱", "晴天 - 周杰伦"]}
+{"id": "t23_08", "task": "rvc_match_command", "input": {"text": "清唱"}, "expected": ["清唱", ""]}
+{"id": "t23_09", "task": "rvc_match_command", "input": {"text": "/翻唱 夜曲"}, "expected": ["翻唱", "夜曲"]}
+{"id": "t23_10", "task": "rvc_match_command", "input": {"text": "／清唱 晴天"}, "expected": ["清唱", "晴天"]}
+{"id": "t23_11", "task": "rvc_match_command", "input": {"text": "翻唱帮助"}, "expected": ["翻唱帮助", ""]}
+{"id": "t23_12", "task": "rvc_match_command", "input": {"text": "cover 晴天"}, "expected": ["cover", "晴天"]}
+{"id": "t23_13", "task": "rvc_match_command", "input": {"text": "翻唱：晴天"}, "expected": ["翻唱", "晴天"]}
+{"id": "t23_14", "task": "rvc_match_command", "input": {"text": "清唱链接 https://example.com/a.mp3"}, "expected": ["清唱链接", "https://example.com/a.mp3"]}
+{"id": "t23_15", "task": "rvc_match_command", "input": {"text": "翻唱链接 www.example.com/a"}, "expected": ["翻唱链接", "www.example.com/a"]}
+{"id": "t23_16", "task": "rvc_match_command", "input": {"text": "linkcover https://x"}, "expected": ["linkcover", "https://x"]}
+{"id": "t23_17", "task": "rvc_match_command", "input": {"text": "今天翻唱了一首歌"}, "expected": null}
+{"id": "t23_18", "task": "rvc_match_command", "input": {"text": "翻唱状态"}, "expected": ["翻唱状态", ""]}
+{"id": "t24_01", "task": "rvc_safe_name", "input": {"text": "晴天"}, "expected": "晴天"}
+{"id": "t24_02", "task": "rvc_safe_name", "input": {"text": "A/B:C*D?E\"F<G>H|I"}, "expected": "A_B_C_D_E_F_G_H_I"}
+{"id": "t24_03", "task": "rvc_safe_name", "input": {"text": "  .晴天.  "}, "expected": "晴天"}
+{"id": "t24_04", "task": "rvc_safe_name", "input": {"text": "..."}, "expected": "cover"}
+{"id": "t24_05", "task": "rvc_safe_name", "input": {"text": ""}, "expected": "cover"}
+{"id": "t24_06", "task": "rvc_safe_name", "input": {"text": "   "}, "expected": "cover"}
+{"id": "t24_07", "task": "rvc_safe_name", "input": {"text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "limit": 60}, "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+{"id": "t24_08", "task": "rvc_safe_name", "input": {"text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "limit": 10}, "expected": "aaaaaaaaaa"}
+{"id": "t24_09", "task": "rvc_safe_name", "input": {"text": "周杰伦 - 晴天"}, "expected": "周杰伦 - 晴天"}
+{"id": "t24_10", "task": "rvc_safe_name", "input": {"text": "a\tb\nc"}, "expected": "a_b_c"}
+{"id": "t24_11", "task": "rvc_safe_name", "input": {"text": "a\\b"}, "expected": "a_b"}
+{"id": "t25_01", "task": "rvc_song_label", "input": {"text": "晴天 - 周杰伦"}, "expected": "晴天"}
+{"id": "t25_02", "task": "rvc_song_label", "input": {"text": "晴天-周杰伦"}, "expected": "晴天"}
+{"id": "t25_03", "task": "rvc_song_label", "input": {"text": "晴天 – 周杰伦"}, "expected": "晴天"}
+{"id": "t25_04", "task": "rvc_song_label", "input": {"text": "晴天 — 周杰伦"}, "expected": "晴天"}
+{"id": "t25_05", "task": "rvc_song_label", "input": {"text": "晴天－周杰伦"}, "expected": "晴天"}
+{"id": "t25_06", "task": "rvc_song_label", "input": {"text": "周杰伦 - 晴天"}, "expected": "周杰伦"}
+{"id": "t25_07", "task": "rvc_song_label", "input": {"text": "只有歌名"}, "expected": "只有歌名"}
+{"id": "t25_08", "task": "rvc_song_label", "input": {"text": ""}, "expected": "cover"}
+{"id": "t25_09", "task": "rvc_song_label", "input": {"text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "limit": 30}, "expected": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+{"id": "t25_10", "task": "rvc_song_label", "input": {"text": "晴天 - "}, "expected": "晴天"}
+{"id": "t26_01", "task": "music_clean_keyword", "input": {"text": "帮我翻唱一首《晴天》吧喵~"}, "expected": "晴天"}
+{"id": "t26_02", "task": "music_clean_keyword", "input": {"text": "翻唱《青花瓷》"}, "expected": "青花瓷"}
+{"id": "t26_03", "task": "music_clean_keyword", "input": {"text": "请唱一首稻香"}, "expected": "稻香"}
+{"id": "t26_04", "task": "music_clean_keyword", "input": {"text": "我想听周杰伦的晴天"}, "expected": "周杰伦的晴天"}
+{"id": "t26_05", "task": "music_clean_keyword", "input": {"text": "cover 晴天"}, "expected": "晴天"}
+{"id": "t26_06", "task": "music_clean_keyword", "input": {"text": "翻唱"}, "expected": "翻唱"}
+{"id": "t26_07", "task": "music_clean_keyword", "input": {"text": "帮我"}, "expected": "帮我"}
+{"id": "t26_08", "task": "music_clean_keyword", "input": {"text": "晴天"}, "expected": "晴天"}
+{"id": "t26_09", "task": "music_clean_keyword", "input": {"text": "《晴天》"}, "expected": "晴天"}
+{"id": "t26_10", "task": "music_clean_keyword", "input": {"text": "翻唱一首晴天好吗"}, "expected": "晴天"}
+{"id": "t26_11", "task": "music_clean_keyword", "input": {"text": "翻唱一首 晴天 谢谢！"}, "expected": "晴天"}
+{"id": "t26_12", "task": "music_clean_keyword", "input": {"text": "唱个晴天"}, "expected": "晴天"}
+{"id": "t26_13", "task": "music_clean_keyword", "input": {"text": "一首晴天"}, "expected": "晴天"}
+{"id": "t27_01", "task": "music_split_name_artist", "input": {"text": "晴天 周杰伦"}, "expected": ["晴天", "周杰伦"]}
+{"id": "t27_02", "task": "music_split_name_artist", "input": {"text": "晴天-周杰伦"}, "expected": ["晴天", "周杰伦"]}
+{"id": "t27_03", "task": "music_split_name_artist", "input": {"text": "晴天 - 周杰伦"}, "expected": ["晴天", "周杰伦"]}
+{"id": "t27_04", "task": "music_split_name_artist", "input": {"text": "晴天 – 周杰伦"}, "expected": ["晴天", "周杰伦"]}
+{"id": "t27_05", "task": "music_split_name_artist", "input": {"text": "晴天/周杰伦"}, "expected": ["晴天", "周杰伦"]}
+{"id": "t27_06", "task": "music_split_name_artist", "input": {"text": "晴天（原唱：周杰伦）"}, "expected": ["晴天", "周杰伦"]}
+{"id": "t27_07", "task": "music_split_name_artist", "input": {"text": "周杰伦的晴天"}, "expected": ["周杰伦的晴天", ""]}
+{"id": "t27_08", "task": "music_split_name_artist", "input": {"text": "晴天|周杰伦"}, "expected": ["晴天", "周杰伦"]}
+{"id": "t27_09", "task": "music_split_name_artist", "input": {"text": "晴天 周杰伦 叶惠美"}, "expected": ["晴天", "周杰伦 叶惠美"]}
+{"id": "t27_10", "task": "music_split_name_artist", "input": {"text": "晴天"}, "expected": ["晴天", ""]}
+{"id": "t27_11", "task": "music_split_name_artist", "input": {"text": "晴天 - 周杰伦 - 叶惠美"}, "expected": ["晴天", "周杰伦 - 叶惠美"]}
+{"id": "t28_01", "task": "music_duration_parse", "input": {"text": "3:45"}, "expected": 225}
+{"id": "t28_02", "task": "music_duration_parse", "input": {"text": "1:02:03"}, "expected": 3723}
+{"id": "t28_03", "task": "music_duration_parse", "input": {"text": "0:30"}, "expected": 30}
+{"id": "t28_04", "task": "music_duration_parse", "input": {"text": "59:59"}, "expected": 3599}
+{"id": "t28_05", "task": "music_duration_parse", "input": {"text": "1:2:3"}, "expected": 3723}
+{"id": "t28_06", "task": "music_duration_parse", "input": {"text": ""}, "expected": 0}
+{"id": "t28_07", "task": "music_duration_parse", "input": {"text": "abc"}, "expected": 0}
+{"id": "t28_08", "task": "music_duration_parse", "input": {"text": "3:45:xx"}, "expected": 0}
+{"id": "t28_09", "task": "music_duration_parse", "input": {"text": "3:"}, "expected": 0}
+{"id": "t28_10", "task": "music_duration_parse", "input": {"text": ":30"}, "expected": 0}
+{"id": "t28_11", "task": "music_duration_parse", "input": {"text": "123"}, "expected": 0}
+{"id": "t28_12", "task": "music_duration_parse", "input": {"text": "10:00"}, "expected": 600}
+{"id": "t29_01", "task": "audio_looks_like_audio_url", "input": {"text": "https://example.com/a.mp3"}, "expected": true}
+{"id": "t29_02", "task": "audio_looks_like_audio_url", "input": {"text": "http://example.com/song.flac?token=abc"}, "expected": true}
+{"id": "t29_03", "task": "audio_looks_like_audio_url", "input": {"text": "https://example.com/a.MP3"}, "expected": true}
+{"id": "t29_04", "task": "audio_looks_like_audio_url", "input": {"text": "https://example.com/a.m4a"}, "expected": true}
+{"id": "t29_05", "task": "audio_looks_like_audio_url", "input": {"text": "https://example.com/a.mp4"}, "expected": false}
+{"id": "t29_06", "task": "audio_looks_like_audio_url", "input": {"text": "ftp://example.com/a.mp3"}, "expected": false}
+{"id": "t29_07", "task": "audio_looks_like_audio_url", "input": {"text": "https://example.com/a"}, "expected": false}
+{"id": "t29_08", "task": "audio_looks_like_audio_url", "input": {"text": "https://example.com/a.mp3?x=1&y=2"}, "expected": true}
+{"id": "t29_09", "task": "audio_looks_like_audio_url", "input": {"text": "www.example.com/a.mp3"}, "expected": false}
+{"id": "t29_10", "task": "audio_looks_like_audio_url", "input": {"text": " https://example.com/a.wav "}, "expected": true}
+{"id": "t29_11", "task": "audio_looks_like_audio_url", "input": {"text": "https://example.com/a.mp3.bak"}, "expected": false}

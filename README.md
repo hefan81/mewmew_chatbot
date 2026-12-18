@@ -27,6 +27,7 @@
 pip install -e ".[dev]"
 pytest
 ruff check .
+python -m eval
 ```
 
 本地开发时如果使用自己的 NcatBot 源码，可设置 `NBOT_NCATBOT_PATH` 指向 NcatBot 仓库根目录；默认优先使用已安装的 `ncatbot`。
@@ -36,11 +37,13 @@ ruff check .
 ## 文档
 
 - [架构说明](docs/ARCHITECTURE.md)
-- 评测说明：`docs/EVAL.md`（待补充）
+- [评测说明](docs/EVAL.md)
 
 ## 当前重构状态
 
 `plugins/darling_chat` 已完成模块化拆分：`main.py` 从约 5180 行降到约 420 行，业务逻辑按职责拆分到 `state.py`、`messaging.py`、`context.py`、`handlers.py` 等模块，并对原有的 114 个方法做了结构对齐校验，pytest 与 ruff 均通过。
+
+已建立离线评测基线：289 条确定性决策用例，当前通过 285 条（98.62%），详见 [评测说明](docs/EVAL.md)。评测只覆盖规则/纯函数层，不包含模型回复质量和真实 QQ 链路。
 
 部署时请注意：NcatBot 目录下的插件副本与本仓库不会自动联动，运行前需要确认实际加载的是本仓库版本。
 

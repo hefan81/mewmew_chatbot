@@ -10,6 +10,7 @@ ai_client — darling_chat 插件的 AI 调用模块
 """
 
 import base64
+import ipaddress
 import json
 import math
 import re
@@ -461,6 +462,14 @@ def is_public_http_url(url: str) -> bool:
         return False
     if _PRIVATE_HOST_RE.match(host):
         return False
+    # 原实现只匹配 IPv4 私有段，IPv6 的 ::1 / fe80:: / fc00:: 会被放行。
+    if ":" in host:
+        try:
+            ip = ipaddress.ip_address(host)
+        except ValueError:
+            return False
+        if not ip.is_global:
+            return False
     return True
 
 

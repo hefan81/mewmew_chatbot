@@ -21,3 +21,5 @@ jobs:
         run: ruff check .
       - name: Test
         run: pytest
+      - name: Evaluate
+        run: python -m eval --fail-under 0.95

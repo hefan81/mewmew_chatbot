@@ -1,0 +1,588 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-18T12:04:32+00:00",
+  "environment": {
+    "python": "3.14.0",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "git": {
+    "commit": "f2e7025",
+    "dirty": true
+  },
+  "dataset": {
+    "path": "eval/dataset.jsonl",
+    "sha256": "99f7dad8101ad6cd08231ab443a89c67ff2d9910ba3525ea6b7873762a80bad8",
+    "cases": 289
+  },
+  "summary": {
+    "total_cases": 289,
+    "passed_cases": 285,
+    "failed_cases": 4,
+    "overall_accuracy": 0.9862,
+    "macro_task_accuracy": 0.988,
+    "tasks": 29,
+    "groups": {
+      "文本后处理": {
+        "tasks": 7,
+        "cases": 57,
+        "passed": 57,
+        "accuracy": 1.0
+      },
+      "意图与路由": {
+        "tasks": 6,
+        "cases": 60,
+        "passed": 58,
+        "accuracy": 0.9667
+      },
+      "表情包决策": {
+        "tasks": 3,
+        "cases": 28,
+        "passed": 26,
+        "accuracy": 0.9286
+      },
+      "解除限制模式": {
+        "tasks": 5,
+        "cases": 46,
+        "passed": 46,
+        "accuracy": 1.0
+      },
+      "改图触发": {
+        "tasks": 1,
+        "cases": 12,
+        "passed": 12,
+        "accuracy": 1.0
+      },
+      "RVC / 音乐": {
+        "tasks": 7,
+        "cases": 86,
+        "passed": 86,
+        "accuracy": 1.0
+      }
+    }
+  },
+  "tasks": {
+    "strip_bot_prefix": {
+      "group": "文本后处理",
+      "title": "去除喵喵前缀",
+      "description": "去掉模型自报家门的「喵喵：」前缀（支持多行、重复前缀）",
+      "metric": "exact",
+      "cases": 8,
+      "passed": 8,
+      "failed": 0,
+      "accuracy": 1.0,
+      "errors": []
+    },
+    "strip_echo_prefix": {
+      "group": "文本后处理",
+      "title": "去复读前缀",
+      "description": "去掉模型复读用户原话时带出的「标签：」前缀",
+      "metric": "exact",
+      "cases": 8,
+      "passed": 8,
+      "failed": 0,
+      "accuracy": 1.0,
+      "errors": []
+    },
+    "extract_after_think_tag": {
+      "group": "文本后处理",
+      "title": "剥离思考标签",
+      "description": "去除 </think> 前的内容并清理前缀",
+      "metric": "exact",
+      "cases": 6,
+      "passed": 6,
+      "failed": 0,
+      "accuracy": 1.0,
+      "errors": []
+    },
+    "clean_cq_codes": {
+      "group": "文本后处理",
+      "title": "清理 CQ 码",
+      "description": "移除 CQ 码，保留 @QQ号 供模型理解",
+      "metric": "exact",
+      "cases": 7,
+      "passed": 7,
+      "failed": 0,
+      "accuracy": 1.0,
+      "errors": []
+    },
+    "extract_links": {
+      "group": "文本后处理",
+      "title": "提取链接",
+      "description": "从文本和 QQ 卡片中提取 http(s) 链接并过滤图片资源地址",
+      "metric": "list",
+      "cases": 8,
+      "passed": 8,
+      "failed": 0,
+      "accuracy": 1.0,
+      "exact_match": 1.0,
+      "set_precision": 1.0,
+      "set_recall": 1.0,
+      "set_f1": 1.0,
+      "errors": []
+    },
+    "split_into_sentences": {
+      "group": "文本后处理",
+      "title": "按喵波浪线分句",
+      "description": "按「喵+波浪线」切分回复，保留句末标点",
+      "metric": "list",
+      "cases": 8,
+      "passed": 8,
+      "failed": 0,
+      "accuracy": 1.0,
+      "exact_match": 1.0,
+      "set_precision": 1.0,
+      "set_recall": 1.0,
+      "set_f1": 1.0,
+      "errors": []
+    },
+    "ensure_meow_tail": {
+      "group": "文本后处理",
+      "title": "统一猫尾",
+      "description": "回复结尾规整为「喵~」，并覆盖活人感 allow_bare 分支",
+      "metric": "exact",
+      "cases": 12,
+      "passed": 12,
+      "failed": 0,
+      "accuracy": 1.0,
+      "errors": []
+    },
+    "has_reminder_intent": {
+      "group": "意图与路由",
+      "title": "提醒意图",
+      "description": "关键词/时间表达粗判是否需要提醒工具",
+      "metric": "binary",
+      "cases": 8,
+      "passed": 8,
+      "failed": 0,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "confusion": {
+        "tp": 5,
+        "fp": 0,
+        "tn": 3,
+        "fn": 0
+      },
+      "errors": []
+    },
+    "looks_hard_task": {
+      "group": "意图与路由",
+      "title": "困难任务粗筛",
+      "description": "粗筛是否值得升级到强模型处理",
+      "metric": "binary",
+      "cases": 11,
+      "passed": 9,
+      "failed": 2,
+      "accuracy": 0.8182,
+      "precision": 0.7143,
+      "recall": 1.0,
+      "f1": 0.8333,
+      "confusion": {
+        "tp": 5,
+        "fp": 2,
+        "tn": 4,
+        "fn": 0
+      },
+      "errors": [
+        {
+          "id": "t09_07",
+          "task": "looks_hard_task",
+          "input": {
+            "text": "你觉得新架构怎么样"
+          },
+          "expected": false,
+          "actual": true,
+          "passed": false
+        },
+        {
+          "id": "t09_08",
+          "task": "looks_hard_task",
+          "input": {
+            "text": "今天写代码好累"
+          },
+          "expected": false,
+          "actual": true,
+          "passed": false
+        }
+      ]
+    },
+    "parse_local_datetime": {
+      "group": "意图与路由",
+      "title": "本地时间解析",
+      "description": "解析模型给出的本地日期时间并返回本地墙钟时间",
+      "metric": "exact",
+      "cases": 8,
+      "passed": 8,
+      "failed": 0,
+      "accuracy": 1.0,
+      "errors": []
+    },
+    "extract_slang_token": {
+      "group": "意图与路由",
+      "title": "缩写识别",
+      "description": "识别整条消息是否为待联网查询的英文/拼音缩写",
+      "metric": "exact",
+      "cases": 11,
+      "passed": 11,
+      "failed": 0,
+      "accuracy": 1.0,
+      "errors": []
+    },
+    "should_keep_bare_reply": {
+      "group": "意图与路由",
+      "title": "短回复保留原样",
+      "description": "活人感模式下短梗/反问/代码块等不强行补「喵~」",
+      "metric": "binary",
+      "cases": 10,
+      "passed": 10,
+      "failed": 0,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "confusion": {
+        "tp": 5,
+        "fp": 0,
+        "tn": 5,
+        "fn": 0
+      },
+      "errors": []
+    },
+    "is_public_http_url": {
+      "group": "意图与路由",
+      "title": "公网链接校验",
+      "description": "链接抓取前拒绝 localhost、内网 IP 和非 http(s) 地址",
+      "metric": "binary",
+      "cases": 12,
+      "passed": 12,
+      "failed": 0,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "confusion": {
+        "tp": 2,
+        "fp": 0,
+        "tn": 10,
+        "fn": 0
+      },
+      "errors": []
+    },
+    "extract_meme_mark": {
+      "group": "表情包决策",
+      "title": "提取表情包标记",
+      "description": "从回复中抠出 [表情包:名字]，返回正文与名字",
+      "metric": "list",
+      "cases": 8,
+      "passed": 8,
+      "failed": 0,
+      "accuracy": 1.0,
+      "exact_match": 1.0,
+      "set_precision": 1.0,
+      "set_recall": 1.0,
+      "set_f1": 1.0,
+      "errors": []
+    },
+    "looks_like_question": {
+      "group": "表情包决策",
+      "title": "提问判断",
+      "description": "问句/求助不允许只用一张表情包糊弄",
+      "metric": "binary",
+      "cases": 12,
+      "passed": 10,
+      "failed": 2,
+      "accuracy": 0.8333,
+      "precision": 0.875,
+      "recall": 0.875,
+      "f1": 0.875,
+      "confusion": {
+        "tp": 7,
+        "fp": 1,
+        "tn": 3,
+        "fn": 1
+      },
+      "errors": [
+        {
+          "id": "t15_03",
+          "task": "looks_like_question",
+          "input": {
+            "text": "这是什么"
+          },
+          "expected": true,
+          "actual": false,
+          "passed": false
+        },
+        {
+          "id": "t15_07",
+          "task": "looks_like_question",
+          "input": {
+            "text": "我知道怎么做"
+          },
+          "expected": false,
+          "actual": true,
+          "passed": false
+        }
+      ]
+    },
+    "is_meow_noise": {
+      "group": "表情包决策",
+      "title": "纯语气词判断",
+      "description": "回复只有「喵~」等语气词时视为没有正文",
+      "metric": "binary",
+      "cases": 8,
+      "passed": 8,
+      "failed": 0,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "confusion": {
+        "tp": 6,
+        "fp": 0,
+        "tn": 2,
+        "fn": 0
+      },
+      "errors": []
+    },
+    "unlimited_command": {
+      "group": "解除限制模式",
+      "title": "开/关命令识别",
+      "description": "识别解除限制模式的开启、关闭或非命令（三分类）",
+      "metric": "multiclass",
+      "cases": 13,
+      "passed": 13,
+      "failed": 0,
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "per_class": {
+        "false": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 6
+        },
+        "null": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 4
+        },
+        "true": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 3
+        }
+      },
+      "confusion": {
+        "false": {
+          "false": 6,
+          "null": 0,
+          "true": 0
+        },
+        "null": {
+          "false": 0,
+          "null": 4,
+          "true": 0
+        },
+        "true": {
+          "false": 0,
+          "null": 0,
+          "true": 3
+        }
+      },
+      "errors": []
+    },
+    "unlimited_status": {
+      "group": "解除限制模式",
+      "title": "状态查询识别",
+      "description": "识别「解除限制状态」这类查询命令",
+      "metric": "binary",
+      "cases": 8,
+      "passed": 8,
+      "failed": 0,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "confusion": {
+        "tp": 5,
+        "fp": 0,
+        "tn": 3,
+        "fn": 0
+      },
+      "errors": []
+    },
+    "unlimited_passive": {
+      "group": "解除限制模式",
+      "title": "被动触发判断",
+      "description": "解除限制模式下消息是否没有点名、由喵喵自行判断",
+      "metric": "binary",
+      "cases": 8,
+      "passed": 8,
+      "failed": 0,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "confusion": {
+        "tp": 1,
+        "fp": 0,
+        "tn": 7,
+        "fn": 0
+      },
+      "errors": []
+    },
+    "pending_follow_needs_judge": {
+      "group": "解除限制模式",
+      "title": "先图后文裁判",
+      "description": "发图后紧接文字是否先跑「要不要接话」判断",
+      "metric": "binary",
+      "cases": 7,
+      "passed": 7,
+      "failed": 0,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "confusion": {
+        "tp": 1,
+        "fp": 0,
+        "tn": 6,
+        "fn": 0
+      },
+      "errors": []
+    },
+    "looks_technical": {
+      "group": "解除限制模式",
+      "title": "技术话题粗判",
+      "description": "关键词粗判技术/排障话题，用于少插话提示",
+      "metric": "binary",
+      "cases": 10,
+      "passed": 10,
+      "failed": 0,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "confusion": {
+        "tp": 7,
+        "fp": 0,
+        "tn": 3,
+        "fn": 0
+      },
+      "errors": []
+    },
+    "looks_like_image_edit": {
+      "group": "改图触发",
+      "title": "改图触发词",
+      "description": "粗筛这句话是否像要求对图片动手",
+      "metric": "binary",
+      "cases": 12,
+      "passed": 12,
+      "failed": 0,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "confusion": {
+        "tp": 8,
+        "fp": 0,
+        "tn": 4,
+        "fn": 0
+      },
+      "errors": []
+    },
+    "rvc_match_command": {
+      "group": "RVC / 音乐",
+      "title": "RVC 指令解析",
+      "description": "解析翻唱/清唱/取消等指令与参数，区分正常说话",
+      "metric": "exact",
+      "cases": 18,
+      "passed": 18,
+      "failed": 0,
+      "accuracy": 1.0,
+      "errors": []
+    },
+    "rvc_safe_name": {
+      "group": "RVC / 音乐",
+      "title": "RVC 文件名清洗",
+      "description": "把歌名清洗成安全的文件名并截断长度",
+      "metric": "exact",
+      "cases": 11,
+      "passed": 11,
+      "failed": 0,
+      "accuracy": 1.0,
+      "errors": []
+    },
+    "rvc_song_label": {
+      "group": "RVC / 音乐",
+      "title": "RVC 歌名标签",
+      "description": "从「歌名 - 歌手」中提取给文件名用的歌名",
+      "metric": "exact",
+      "cases": 10,
+      "passed": 10,
+      "failed": 0,
+      "accuracy": 1.0,
+      "errors": []
+    },
+    "music_clean_keyword": {
+      "group": "RVC / 音乐",
+      "title": "歌曲关键词清洗",
+      "description": "去掉「帮我翻唱一首…吧喵~」等噪音词",
+      "metric": "exact",
+      "cases": 13,
+      "passed": 13,
+      "failed": 0,
+      "accuracy": 1.0,
+      "errors": []
+    },
+    "music_split_name_artist": {
+      "group": "RVC / 音乐",
+      "title": "歌名歌手拆分",
+      "description": "拆分「晴天 周杰伦」「晴天-周杰伦」等写法",
+      "metric": "list",
+      "cases": 11,
+      "passed": 11,
+      "failed": 0,
+      "accuracy": 1.0,
+      "exact_match": 1.0,
+      "set_precision": 1.0,
+      "set_recall": 1.0,
+      "set_f1": 1.0,
+      "errors": []
+    },
+    "music_duration_parse": {
+      "group": "RVC / 音乐",
+      "title": "时长解析",
+      "description": "把 B 站返回的 m:ss / h:mm:ss 转成秒",
+      "metric": "exact",
+      "cases": 12,
+      "passed": 12,
+      "failed": 0,
+      "accuracy": 1.0,
+      "errors": []
+    },
+    "audio_looks_like_audio_url": {
+      "group": "RVC / 音乐",
+      "title": "音频直链判断",
+      "description": "判断 URL 是否为可直接下载的音频直链",
+      "metric": "binary",
+      "cases": 11,
+      "passed": 11,
+      "failed": 0,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "confusion": {
+        "tp": 6,
+        "fp": 0,
+        "tn": 5,
+        "fn": 0
+      },
+      "errors": []
+    }
+  }
+}

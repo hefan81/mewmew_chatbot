@@ -36,8 +36,15 @@ tests/
   conftest.py            测试导入路径与旧脚本隔离
   test_*.py              当前 pytest 基线
   _legacy/               重构前脚本，仅作参考，不参与收集
+eval/
+  dataset.jsonl          确定性决策层评测集
+  adapters.py            任务 → 生产纯函数映射
+  metrics.py             指标计算
+  runner.py              运行器与 JSON/Markdown 报告
+  reports/               最近一次评测报告
 docs/
   ARCHITECTURE.md        本文档
+  EVAL.md                评测范围、指标、基线与局限
 ```
 
 ## darling_chat 的组合方式
@@ -103,15 +110,16 @@ class DarlingChatPlugin(
 python -m pytest
 python -m ruff check .
 python -m ruff check . --select I
+python -m eval
 ```
 
 当前基线：
 
-- `pytest`：88 项通过；
+- `pytest`：108 项通过；
 - `ruff check .`：通过；
+- `python -m eval`：285 / 289 通过（98.62%），详见 `docs/EVAL.md`；
 - `tests/_legacy/` 保留旧脚本，但由 `conftest.py` 排除在 pytest 收集之外。
 
 ## 后续文档
 
-- `docs/EVAL.md`：评测数据集、指标与报告格式（待补充）。
 - 脱敏规则与发布检查清单（待补充）。
