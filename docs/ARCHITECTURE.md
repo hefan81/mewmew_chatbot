@@ -7,6 +7,7 @@
 - 纯函数和独立管理器放到普通模块，方便单测，不依赖插件生命周期。
 - 身份、API Key 和本机路径统一由 `nbot.config` 管理，插件只声明业务默认值；首次启动由根目录 `main.py` 引导。
 - 对插件外部保持 `plugins.darling_chat.main` 的旧导入路径，兼容 `__all__` 重新导出。
+- 启动入口唯一：只支持在仓库根目录执行 `python main.py`；该入口负责统一配置、旧配置迁移和 `bridge/` 导入路径，直接让 NcatBot 加载本仓库插件不在支持范围内。
 
 ## 目录结构
 
@@ -124,10 +125,12 @@ python -m eval
 
 当前基线：
 
-- `pytest`：118 项通过；
+- `pytest`：121 项通过；
 - `ruff check .`：通过；
 - `python -m eval`：285 / 289 通过（98.62%），详见 `docs/EVAL.md`；
 
-## 后续文档
+## 发布前检查
 
-- 脱敏规则与发布检查清单（待补充）。
+- `python -m pytest`、`python -m ruff check .`、`python -m eval --fail-under 0.95` 全部通过；
+- 确认 `config.yaml`、`.env*`、数据、日志和模型文件没有进入版本库；
+- 确认 README 与 docs 中的项目名、启动方式、依赖和 NcatBot 许可证说明保持同步。

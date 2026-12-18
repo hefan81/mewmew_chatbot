@@ -1,6 +1,6 @@
 # 配置与首次启动
 
-Nbot 的配置只有一个入口：仓库根目录的 `config.yaml`。它沿用 NcatBot 的顶层格式（`bot_uin`、`root`、`adapters` 等），Nbot 自己的共享配置放在 `nbot` 段。所有插件都通过 `nbot.config` 读取身份、API Key 和路径，不再各自保存 QQ 号、密钥或本机绝对路径。
+mewmew_chatbot 的配置只有一个入口：仓库根目录的 `config.yaml`。它沿用 NcatBot 的顶层格式（`bot_uin`、`root`、`adapters` 等），mewmew_chatbot 自己的共享配置放在 `nbot` 段。所有插件都通过 `nbot.config` 读取身份、API Key 和路径，不再各自保存 QQ 号、密钥或本机绝对路径。
 
 `config.yaml` 已在 `.gitignore` 中忽略，不能提交；模板见仓库根目录的 [`config.example.yaml`](../config.example.yaml)。
 
@@ -36,7 +36,7 @@ python main.py --check-config   # 只检查配置，不启动机器人，也不�
 python main.py --config D:/path/to/config.yaml
 ```
 
-`--config` 会把该路径同时用于 NcatBot 和 Nbot；没有指定时使用当前工作目录下的 `config.yaml`。
+`--config` 会把该路径同时用于 NcatBot 和 mewmew_chatbot；没有指定时使用仓库根目录的 `config.yaml`。本仓库只支持通过 `python main.py` 启动；直接用 NcatBot 入口加载 `plugins/` 不在支持范围内。
 
 ## 配置结构
 

@@ -1,7 +1,7 @@
-# Nbot 配置模板。复制为 config.yaml 后填写，或直接运行 `python main.py`
+# mewmew_chatbot 配置模板。复制为 config.yaml 后填写，或直接运行 `python main.py`
 # 让首次启动向导生成。不要把填写后的 config.yaml 提交到版本库。
 #
-# 顶层字段沿用 NcatBot；Nbot 共享配置都在 nbot 段。
+# 顶层字段沿用 NcatBot；mewmew_chatbot 共享配置都在 nbot 段。
 bot_uin: "10001"
 root: "10002"
 adapters:

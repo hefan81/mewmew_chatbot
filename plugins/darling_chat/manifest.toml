@@ -2,6 +2,5 @@ name = "darling_chat"
 version = "1.6.42"
 main = "main.py"
 entry_class = "DarlingChatPlugin"
-author = "NcatBot"
+author = "hefan81"
 description = "猫娘 AI 聊天插件 — 群聊/私聊 AI 回复、图片识别、历史记录、引用消息、多图参考图生图、表情包、人类QQ聊天风格、困难任务切pro模型、链接正文读取、认角色联网校验"
-

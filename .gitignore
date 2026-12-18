@@ -29,7 +29,6 @@ plugins/meme_maker/resources/
 **/*.index
 
 # 测试/工具产生的临时文件
-tests/_legacy/_reports/
 *.tmp
 .DS_Store
 Thumbs.db

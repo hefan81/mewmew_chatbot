@@ -145,7 +145,7 @@ class DarlingChatPlugin(
 ):
     name = "darling_chat"
     version = "1.6.42"
-    author = "NcatBot"
+    author = "hefan81"
     description = "猫娘 AI 聊天插件 — 群聊/私聊 AI 回复、图片识别、历史记录、引用消息、p图/gal、图生图"
 
     async def on_load(self):

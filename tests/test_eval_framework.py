@@ -139,7 +139,7 @@ def test_markdown_report_contains_summary_and_escaping(tmp_path):
     )
     report = evaluate(dataset)
     markdown = render_markdown(report)
-    assert "# Nbot 评测报告" in markdown
+    assert "# mewmew_chatbot 评测报告" in markdown
     assert "## 总览" in markdown
     assert "strip_bot_prefix" in markdown
     assert "## 复现方式" in markdown

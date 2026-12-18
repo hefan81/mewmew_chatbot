@@ -208,7 +208,7 @@ def render_markdown(report: Dict[str, Any]) -> str:
     dirty = {True: "（工作区有未提交改动）", False: "", None: "（未知）"}[git["dirty"]]
     commit = git["commit"] or "未知"
     lines: List[str] = [
-        "# Nbot 评测报告",
+        "# mewmew_chatbot 评测报告",
         "",
         "> 本报告由 `python -m eval` 自动生成。评测覆盖确定性决策层，不调用任何模型或网络服务。",
         "",
@@ -358,7 +358,7 @@ def write_report(report: Dict[str, Any], output_dir: Path) -> Dict[str, Path]:
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(
         prog="python -m eval",
-        description="运行 Nbot 离线评测并生成 JSON/Markdown 报告",
+        description="运行 mewmew_chatbot 离线评测并生成 JSON/Markdown 报告",
     )
     parser.add_argument("--dataset", type=Path, default=DEFAULT_DATASET, help="JSONL 数据集路径")
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_REPORT_DIR, help="报告输出目录")

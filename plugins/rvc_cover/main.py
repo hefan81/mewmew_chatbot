@@ -141,7 +141,7 @@ def _song_label(display: str, limit: int = 30) -> str:
 class RvcCoverPlugin(NcatBotPlugin):
     name = "rvc_cover"
     version = "0.1.0"
-    author = "NcatBot"
+    author = "hefan81"
     description = "RVC 翻唱插件 — 群里发「翻唱 歌名」，自动找歌、人声分离、音色转换、发语音"
 
     # ------------------------------------------------------------ 生命周期

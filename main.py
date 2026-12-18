@@ -1,4 +1,4 @@
-"""Nbot（喵喵）的仓库根启动入口。
+"""mewmew_chatbot（喵喵）的仓库根启动入口，也是唯一受支持的启动方式。
 
 第一次运行时，本入口会先确保身份/API Key/路径已经配置好，再启动 NcatBot；
 旧机器会把同级 ``NcatBot/config.yaml`` 中的配置自动迁移过来。
@@ -57,7 +57,7 @@ def _print_check(path: Path) -> None:
     )
 
     config = load_config(path)
-    print("Nbot 配置检查")
+    print("mewmew_chatbot 配置检查")
     print(f"  配置文件      : {path}")
     print(f"  机器人 QQ     : {get_bot_qq(config) or '未设置'}")
     print(f"  开发者        : {get_developer_name(config)}({get_developer_qq(config) or '未设置'})")
@@ -70,7 +70,7 @@ def _print_check(path: Path) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     _fix_stdio()
-    parser = argparse.ArgumentParser(description="启动 Nbot（喵喵）")
+    parser = argparse.ArgumentParser(description="启动 mewmew_chatbot（喵喵）")
     parser.add_argument("--config", help="指定 config.yaml 路径（默认使用仓库根目录）")
     parser.add_argument("--init-config", action="store_true", help="重新运行首次配置向导")
     parser.add_argument("--check-config", action="store_true", help="只检查配置，不启动机器人")
@@ -132,7 +132,7 @@ def main(argv: list[str] | None = None) -> int:
 
     humanize_delay.install()
     infinite_reconnect.install()
-    print(f"Nbot 启动中，使用配置 {config_path()}，插件目录 {ROOT / 'plugins'}")
+    print(f"mewmew_chatbot 启动中，使用配置 {config_path()}，插件目录 {ROOT / 'plugins'}")
     bot = BotClient(plugins_dir=str(ROOT / "plugins"))
     bot.run()
     return 0
