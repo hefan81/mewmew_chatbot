@@ -1,4 +1,4 @@
-﻿[project]
+[project]
 name = "nbot"
 version = "0.1.0"
 description = "喵喵 — 基于 NcatBot 的 QQ 多模态 AI 聊天与 RVC 翻唱机器人"
@@ -25,6 +25,7 @@ dev = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 addopts = "-q"
 markers = [
     "live: 需要真实外部服务或 API key 的测试（默认跳过）",

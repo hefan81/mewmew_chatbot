@@ -1,4 +1,4 @@
-﻿# Nbot（喵喵）
+# Nbot（喵喵）
 
 基于 [NcatBot](https://github.com/ncatbot/NcatBot) 的 QQ 群聊多模态 AI 机器人与 RVC 翻唱插件集合。
 

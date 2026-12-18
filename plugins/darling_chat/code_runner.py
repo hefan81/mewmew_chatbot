@@ -8,6 +8,7 @@ code_runner — darling_chat 插件的代码运行模块
   - 安全沙箱运行：使用 PythonSandbox 运行代码
 """
 
+import importlib
 import re
 import sys
 import os
@@ -16,14 +17,24 @@ from typing import Dict, Optional, List
 
 from openai import OpenAI
 
-# 导入 PythonSandbox 和 Idea（复用 ZhiZhangConee 的沙箱和代码处理）
-_plugin_dir = os.path.dirname(os.path.abspath(__file__))
-_plugins_parent = os.path.dirname(os.path.dirname(_plugin_dir))
-if _plugins_parent not in sys.path:
-    sys.path.insert(0, _plugins_parent)
 
-from plugins.ZhiZhangConee.mods.PythonSandbox import PythonSandbox
-from plugins.ZhiZhangConee.mods.idea import Idea
+def _load_zhi_sandbox(module_name: str):
+    """延迟加载可选插件 ZhiZhangConee 的模块。
+
+    该插件是第三方代码，不在本仓库内分发；只在真正需要执行代码时才导入，
+    这样未安装它的环境仍能加载 darling_chat 的其它功能。
+    """
+    plugin_dir = os.path.dirname(os.path.abspath(__file__))
+    plugins_parent = os.path.dirname(os.path.dirname(plugin_dir))
+    if plugins_parent not in sys.path:
+        sys.path.insert(0, plugins_parent)
+    try:
+        module = importlib.import_module(f"plugins.ZhiZhangConee.mods.{module_name}")
+    except ImportError as exc:
+        raise RuntimeError(
+            "code_runner 需要可选插件 ZhiZhangConee (plugins/ZhiZhangConee)，请安装后再使用代码运行功能"
+        ) from exc
+    return module
 
 
 class CodeRunner:
@@ -38,7 +49,7 @@ class CodeRunner:
         self.model = model or self.DEFAULT_MODEL
         self.client = OpenAI(base_url=base_url, api_key=api_key)
         self.sessions: Dict[str, dict] = {}  # user_id -> {"code": str, "time": float}
-        self.idea = Idea()
+        self.idea = _load_zhi_sandbox("idea").Idea()
 
     # ================================================================
     # 会话管理
@@ -183,7 +194,8 @@ class CodeRunner:
             # 修复编码 + 危险检测
             code = self.idea.fix_code_encoding_efficient(code)
 
-            sdx = PythonSandbox(timeout=15, memory_limit=50)
+            python_sandbox = _load_zhi_sandbox("PythonSandbox").PythonSandbox
+            sdx = python_sandbox(timeout=15, memory_limit=50)
             if inputs:
                 result, error = sdx.execute_code_with_inputs(code, inputs)
             else:
