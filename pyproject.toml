@@ -1,0 +1,40 @@
+﻿[project]
+name = "nbot"
+version = "0.1.0"
+description = "喵喵 — 基于 NcatBot 的 QQ 多模态 AI 聊天与 RVC 翻唱机器人"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+dependencies = [
+    "openai>=1.0",
+    "requests>=2.31",
+    "aiohttp>=3.9",
+    "beautifulsoup4>=4.12",
+    "PyYAML>=6.0",
+    "Pillow>=10.0",
+    "numpy>=1.26",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.23",
+    "ruff>=0.5",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+addopts = "-q"
+markers = [
+    "live: 需要真实外部服务或 API key 的测试（默认跳过）",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+exclude = ["tests/_legacy", "plugins/darling_chat/meme"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+ignore = ["E501"]

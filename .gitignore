@@ -1,0 +1,35 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
+
+# 本地配置与密钥（仓库里只放 *.example.* 模板）
+config.yaml
+.env
+.env.*local
+*.secrets.yaml
+
+# 运行时数据（聊天历史、缓存、产物、日志）
+**/data/
+logs/
+*.log
+
+# 表情包/音频等二进制素材（按需通过 README 里的说明下载）
+plugins/darling_chat/meme/
+plugins/meme_maker/resources/
+**/*.mp3
+**/*.wav
+**/*.amr
+**/*.pth
+**/*.index
+
+# 测试/工具产生的临时文件
+tests/_legacy/_reports/
+*.tmp
+.DS_Store
+Thumbs.db
