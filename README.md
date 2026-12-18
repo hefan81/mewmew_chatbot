@@ -53,6 +53,8 @@ python main.py
 python main.py
 ```
 
+Windows 下可以直接双击仓库根目录的 `start.bat`，它会在仓库根目录执行 `python main.py`，并把参数原样传给 `main.py`（例如 `start.bat --init-config`）。
+
 启动器负责读取或生成 `config.yaml`、注入 `bridge/` 导入路径并启动 NcatBot。不要直接用 NcatBot 自身的入口加载本仓库的 `plugins/`，也不要把插件目录复制到其他 NcatBot 目录运行；这些方式不在支持范围内。
 
 本地开发时如果使用自己的 NcatBot 源码，可设置 `NBOT_NCATBOT_PATH` 指向 NcatBot 仓库根目录；启动器默认优先使用同级 `NcatBot` 目录，找不到时使用已安装的 `ncatbot`。
