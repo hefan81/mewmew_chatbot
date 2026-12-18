@@ -10,6 +10,8 @@
 | `plugins/rvc_cover/` | RVC AI 翻唱：多平台找歌、换源、人声分离、副歌截取与发送 |
 | `plugins/meme_maker/` | 头像/引用图合成表情包 |
 | `bridge/` | 运行在 NcatBot 主体上的少量桥接模块（发送消息登记、延迟/重连补丁） |
+| `nbot/config.py` | 统一配置读取、首次启动向导、旧配置迁移与插件配置注入 |
+| `main.py` | 仓库根启动入口：先确认配置，再启动 NcatBot |
 | `tests/` | pytest 测试；`tests/_legacy/` 为重构前的历史脚本，待逐个迁移 |
 | `docs/` | 架构、测试、评测与运维文档 |
 
@@ -28,20 +30,38 @@ pip install -e ".[dev]"
 pytest
 ruff check .
 python -m eval
+python main.py
 ```
 
 本地开发时如果使用自己的 NcatBot 源码，可设置 `NBOT_NCATBOT_PATH` 指向 NcatBot 仓库根目录；默认优先使用已安装的 `ncatbot`。
 
-配置与密钥不进入仓库：`config.yaml`、`.env*`、`**/data/`、日志和模型文件都已加入 `.gitignore`。运行前需要按自己的环境准备 API key、bot QQ 等配置，并把 `bridge/` 放到可导入路径中。
+## 首次启动与统一配置
+
+第一次在一台新设备上运行 `python main.py` 时，启动器会依次询问：机器人 QQ、开发者 QQ、开发者昵称、协议端地址与 Token、DeepSeek/火山方舟/JKAPI 的 API Key，以及数据目录、FFmpeg、RVC 后端、QQ 本地文件、表情包和 slang 表等路径。填完后写入仓库根目录的 `config.yaml`（已在 `.gitignore` 中忽略，不会提交）。
+
+```bash
+python main.py                 # 首次运行自动进入向导；已配置则直接启动
+python main.py --init-config   # 主动重新填写/修改配置
+python main.py --check-config  # 只检查配置，不启动机器人
+python main.py --config D:/path/to/config.yaml
+```
+
+配置文件顶层保留 NcatBot 的 `bot_uin`、`root`、`adapters` 等字段，Nbot 自己的配置集中在 `nbot` 段：开发者身份、LLM 地址、API Key 与可调路径。所有插件通过 `nbot.config` 读取，不再各自保存 QQ 号、密钥或本机绝对路径。详细字段见 [配置说明](docs/CONFIG.md)，模板见 `config.example.yaml`。
+
+敏感信息也可以不写进文件，改用环境变量 `NBOT_DEEPSEEK_API_KEY`、`NBOT_ARK_API_KEY`、`NBOT_JKAPI_API_KEY` 提供，环境变量优先。旧机器如果同级存在 `NcatBot/config.yaml`，第一次启动会自动迁移其中的身份、密钥和路径，同时保留插件自己的调参项。
+
+配置与密钥不进入仓库：`config.yaml`、`.env*`、`**/data/`、日志和模型文件都已加入 `.gitignore`。
 
 ## 文档
 
 - [架构说明](docs/ARCHITECTURE.md)
 - [评测说明](docs/EVAL.md)
+- [配置说明](docs/CONFIG.md)
 
 ## 当前重构状态
 
-`plugins/darling_chat` 已完成模块化拆分：`main.py` 从约 5180 行降到约 420 行，业务逻辑按职责拆分到 `state.py`、`messaging.py`、`context.py`、`handlers.py` 等模块，并对原有的 114 个方法做了结构对齐校验，pytest 与 ruff 均通过。
+`plugins/darling_chat` 已完成模块化拆分：`main.py` 从约 5180 行降到约 530 行，业务逻辑按职责拆分到 `state.py`、`messaging.py`、`context.py`、`handlers.py` 等模块，并对原有的 114 个方法做了结构对齐校验，pytest 与 ruff 均通过。
+统一配置与首次启动向导已接入，pytest 当前 118 项通过。
 
 已建立离线评测基线：289 条确定性决策用例，当前通过 285 条（98.62%），详见 [评测说明](docs/EVAL.md)。评测只覆盖规则/纯函数层，不包含模型回复质量和真实 QQ 链路。
 

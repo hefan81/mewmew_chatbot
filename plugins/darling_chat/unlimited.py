@@ -13,7 +13,7 @@ from .common import (
 # ================================================================
 # 解除限制模式 · 手动控制文件
 # ================================================================
-# 放在插件数据目录下（<repo>\NcatBot\data\darling_chat\unlimited_control.yaml），
+# 放在插件数据目录下（统一 data 根下的 darling_chat/unlimited_control.yaml），
 # 主人可以直接用记事本改：改完保存，下一条群消息就会按新值判断（不用重启）。
 _UNLIMITED_CONTROL_NAME = "unlimited_control.yaml"
 
@@ -162,7 +162,7 @@ class UnlimitedMixin:
                 lines.append(line)
         else:
             lines.append("  # 想给某个群单独开口，就照这个样子加一行：")
-            lines.append('  # "100000000": true')
+            lines.append('  # "10000": true')
         text = "\n".join(lines).rstrip() + "\n"
         tmp = path + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:

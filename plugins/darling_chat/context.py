@@ -7,6 +7,8 @@ import re
 import time
 from typing import Any, Dict, List
 
+from nbot.config import get_plugin_data_dir
+
 from .ai_client import (
     DEFAULT_CHAT_MODEL,
     DEFAULT_PRO_CHAT_MODEL,
@@ -283,12 +285,11 @@ class ContextMixin:
         return prompt + block
 
     def _slang_reply_table_path(self) -> str:
-        """本地埋梗表路径；配置留空时用插件的 data/slang_replies.json"""
+        """本地埋梗表路径；配置留空时用统一 data 目录下的默认文件"""
         raw = str(self.get_config("slang_reply_table_path") or "").strip()
         if raw:
             return raw
-        return os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                            "data", "slang_replies.json")
+        return str(get_plugin_data_dir("darling_chat") / "slang_replies.json")
 
     def _load_slang_reply_table(self) -> Dict[str, List[str]]:
         """读取「触发词 -> 参考接法」表，支持字符串或字符串列表，按文件 mtime 缓存"""

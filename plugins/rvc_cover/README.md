@@ -32,56 +32,47 @@
 
 ## 一、装后端（一次性，最重的一步）
 
-> ✅ **本机已经装好了**：`<rvc-backend>\rvc_cover_backend_50\`，
-> 桌面快捷方式「**AI翻唱后端**」（`C:\Users\user\Desktop\AI翻唱后端.lnk`）。
-> 要用的时候双击它，等两个黑窗口起来（7860 = API，7897 = RVC WebUI）即可。
-
 1. 去 [RVCSVC-API](https://github.com/CCYellowStar2/RVCSVC-API) 的 README 拿整合包链接：
-   - N 卡 50 系（RTX 50xx）：**10.9GB** 版 ← 本机 5070 Ti 用这个
+   - N 卡 50 系（RTX 50xx）：**10.9GB** 版
    - N 卡非 50 系：11.0GB 版
    - A 卡 / 核显：8.82GB 版
    直链（hf-mirror，国内可用）：
    `https://hf-mirror.com/MercyStar/RVCSVC-API-Pro/resolve/main/rvc_cover_backend_50.7z?download=true`
-2. 解压到一个**纯英文路径**（这台机就是 `<rvc-backend>\`），运行 `一键启动.bat`，
+2. 解压到一个**纯英文路径**，运行 `一键启动.bat`，
    它会拉起两个窗口：`go-webui.bat`（RVC 本体，7897）和 `start_rvcapi.bat`（API，7860）。
 3. 把自备的 `.pth` 音色模型丢进后端的 `assets/weights/`（别再套一层文件夹），
    index 文件放 `logs/` 并改成与 pth 同名，然后在 WebUI 里「刷新音色列表」。
 4. 验证：浏览器打开 <http://127.0.0.1:7860>，能看到页面就说明通了。
 
-> 🎙️ **本机当前默认音色：`heidanningning.pth`**（来自 `<downloads>\heidanningning\`）
-> - `heidanningning.pth` → `RVC20260718\assets\weights\heidanningning.pth`
-> - `heidanningning_added_IVF55_..._v2.index` → 复制两份：
->   `RVC20260718\assets\indices\heidanningning.index` 与 `RVC20260718\logs\heidanningning.index`
-> - WebUI 自动匹配索引时只看两个根目录：`index_root=logs`、`outside_index_root=assets/indices`
->   （`webui.py:15-16`），并且要求**索引名里包含模型名**（`webui.py` → `get_index_path_from_model`），
->   所以 index 必须改成 `heidanningning.index` 这种同名形式，放这两处才不会白放。
-> - 生效标志（后端日志）：`模型已切换为: heidanningning.pth，自动匹配索引: ...heidanningning.index`
+> 后端不写死在插件的某个盘符里：在 `config.yaml` 的 `nbot.paths.rvc_backend_dirs` 填入后端根目录（多个目录可用 YAML 列表或分号分隔），插件只在显式路径、`PATH`、插件 `bin/` 和这些根目录下查找 `ffmpeg`/`ffprobe`，最多向下扫描 4 层。
 >
-> 🛟 另有一个**兜底补丁** `<repo>\_run\patch_rvc_backend_index.py`：整合包的
-> `/run/infer_refresh` 只回模型下拉框，`app_rvc.py` 的 `index` 全局变量因此恒为空；
-> 补丁让它在拿不到列表时自己扫 `logs/`、`assets/indices/`，并按名字相似度挑索引
-> （这样哪怕 index 没改名、叫 `xxx_added_IVF..._v2.index` 也能用上）。
-> `--check` 查状态，写完要重启「RVC API」窗口。
+> 如果整合包自带 `ffmpeg`/`ffprobe`，把所在目录填到 `nbot.paths.ffmpeg_search_dirs`，或在 `nbot.paths.ffmpeg` 直接指定可执行文件。
+>
+> 音色索引提示：WebUI 按 `index_root=logs`、`outside_index_root=assets/indices` 查找，且要求**索引名包含模型名**。例如把 `xxx_added_IVF..._v2.index` 复制为 `<模型名>.index`，分别放到这两个目录。若某个整合包的 `/run/infer_refresh` 不返回索引列表，可自行给后端打补丁，在没有列表时从 `logs/` 和 `assets/indices/` 按名称匹配。
 
 > ⚠️ 12GB 显存建议 `split_duet: false`、`max_concurrent: 1`。同时跑两首会 OOM。
->
-> 💡 整合包里**自带 ffmpeg / ffprobe**（在 `RVC20260718\` 和 `RVCSVC-API-Pro\runtime\`），
-> 插件的 `audio.find_ffmpeg()` 会自动去 `<rvc-backend>\*\*` 下面找，不用另外装。
 
 ---
 
 ## 二、装插件
 
-插件已经在 `NcatBot/plugins/rvc_cover/`，NcatBot 启动时会自动加载（4 个插件 → 5 个）。
+插件位于仓库的 `plugins/rvc_cover/`，由根目录的 `python main.py` 加载。
 
-配置在 `NcatBot/config.yaml` 的 `plugin.plugin_configs.rvc_cover`，**必改**：
+共享凭据和路径从 `config.yaml` 的 `nbot` 段读取，业务调参项在 `plugin.plugin_configs.rvc_cover`：
 
 ```yaml
-rvc_cover:
-  jkapi_api_key: "你的key"     # 留空也能用：只走 B 站（B 站是默认首选音源）
-  music_source_order: "bilibili,jkapi"   # 先问谁找歌，改成 "jkapi,bilibili" 就换回 jkapi 优先
-  rvc_base_url: "http://127.0.0.1:7860"
-  rvc_model: "heidanningning.pth"  # 留空=用后端第一个音色；本机已固定为目标音色
+nbot:
+  api_keys:
+    jkapi: "你的key"              # 也可用环境变量 NBOT_JKAPI_API_KEY；留空则只走 B 站
+  paths:
+    ffmpeg: ""                     # 也可在 ffmpeg_search_dirs / rvc_backend_dirs 配置目录
+    rvc_backend_dirs: ["D:/RVCSVC-API"]
+plugin:
+  plugin_configs:
+    rvc_cover:
+      music_source_order: "bilibili,jkapi"   # 改成 "jkapi,bilibili" 就换回 jkapi 优先
+      rvc_base_url: "http://127.0.0.1:7860"
+      rvc_model: "your-model.pth"            # 留空=用后端第一个音色
 ```
 
 ---
@@ -194,7 +185,7 @@ jkapi 这一路：按 `qq → kg → kw → wy` 四个平台试（每个平台 2
 | `preview_secs` | `45` | 语音条多长（QQ 单条一般 ≤60s） |
 | `send_full_file` | `true` | 再补一份完整 mp3 |
 | `voice_segments` | `1` | 最多发几条语音，多了刷屏 |
-| `ffmpeg_path` | `""` | 留空则自动找 PATH / 插件 `bin\` / `_run\ffmpeg\` / **RVC 整合包自带的 ffmpeg** |
+| `nbot.paths.ffmpeg` | `""` | 留空则自动找 PATH / 插件 `bin/` / `ffmpeg_search_dirs` / `rvc_backend_dirs` 下的 ffmpeg |
 | `allowed_users` / `allowed_groups` | `[]` | 留空=不限 |
 
 ---
@@ -203,12 +194,12 @@ jkapi 这一路：按 `qq → kg → kw → wy` 四个平台试（每个平台 2
 
 | 现象 | 原因 / 处理 |
 | --- | --- |
-| `翻唱后端没起来` | 双击桌面「AI翻唱后端」图标；或端口不对（改 `rvc_base_url`） |
+| `翻唱后端没起来` | 按后端 README 启动后端；或端口不对（改 `rvc_base_url`） |
 | `没搜到这首歌` | 提示里括号内会写原因：`jkapi: 只找到不相关的歌（X - Y）` 说明搜到的不是你点的；`超时/连接失败` 是接口抽风，过几十秒再试；`bilibili: 412` 是 B 站风控 |
 | `后端是原版…没搜到对应的 B 站视频` | 后端只认 BV 号，但 B 站搜索没找到。换歌名或升级整合包 |
 | 发出来是文件不是语音条 | 没找到 ffmpeg（`翻唱状态` 里能看到路径），装完重启即可 |
 | `convert` 报 `not in the list of choices` | Gradio 下拉框不接受空串，插件已自动回落到第一个候选；出现说明后端加了新选项 |
-| 同一首歌换过音源后，成品还是**旧的长度/旧的人声** | 两侧都按「上传文件名」做缓存：删掉 `plugins\rvc_cover\data\cache\<歌名>.mp3`，以及后端 `RVCSVC-API-Pro\output\MSST-BS-RoFormer\<歌名>*`、`RVC20260718\TEMP\<歌名>*`，再点一次 |
+| 同一首歌换过音源后，成品还是**旧的长度/旧的人声** | 两侧都按「上传文件名」做缓存：删掉 `data/rvc_cover/cache/<歌名>.mp3` 以及后端自己的输出/临时目录里的同名缓存，再点一次 |
 | 提示「只在 B 站找到视频，但没取到音频」 | 那条视频要大会员 / 是番剧 / 已失效；插件会自动降码率再试，全不行就换 jkapi。也可以直接 `翻唱链接 <mp3 直链>` |
 | 翻唱出来不像原唱 | `music_platform` 是不是被改成 `wy` 了（会搜到翻唱版再翻唱） |
 | 提示「这几个平台的音源都放不出来」 | 搜到的都是**加密音源**（常见于冷门歌的酷我 `kw-er.kuwo.cn` 链接：后缀是 mp3、内容加过密，ffmpeg 直接 `Header missing`）。插件会自己换平台、再拿「歌名 + 歌手」重搜；全都不行就是真没有能用的源——换首歌，或直接 `翻唱链接 <mp3 直链>` |
@@ -217,32 +208,22 @@ jkapi 这一路：按 `qq → kg → kw → wy` 四个平台试（每个平台 2
 | 提示「只在 B 站找到视频，但没取到音频」 | 那条视频取不到音轨（番剧 / 大会员 / 被锁区）。换个视频或换歌名 |
 | 后端报 OOM | `split_duet` 关掉、`max_concurrent` 保持 1 |
 
-后端自己的日志在后端解压目录里；插件的日志在 `NcatBot/_run/ncatbot.log`，
-搜索 `[翻唱]` 就能看到每一步。
+后端自己的日志在后端解压目录里；插件日志跟随 NcatBot 的日志配置，搜索 `[翻唱]` 就能看到每一步。
 
 ---
 
 ## 七、本地测试（没有显卡也能跑）
 
 ```powershell
-C:\Python314\python.exe <repo>\_run\test_rvc_local.py          # 77 项：音源清洗 / 音源顺序 / 时长评分 / 相关性 / BV换直链 / 签名探测 / SSE / 指令解析 / 文件名
-C:\Python314\python.exe <repo>\_run\test_rvc_flow.py           # 19 项：整条流程（mock 后端，含本地缓存+上传+引用音源）
-C:\Python314\python.exe <repo>\_run\test_rvc_live.py           # 10 项：真后端端到端（要开着 7860）
-C:\Python314\python.exe <repo>\_run\test_rvc_live.py 雨爱       # 换一首歌跑，argv 传歌名
-C:\Python314\python.exe <repo>\_run\test_source_guard.py        # 5 项：加密音源必须被拒、正常 mp3 必须过
-C:\Python314\python.exe <repo>\_run\test_source_fallback.py     # 8 项：真网络验证「云·原神」能自动换到可播源
-C:\Python314\python.exe <repo>\_run\test_cmd_parse.py           # 24 项：指令必须带空格（含「翻唱了个啥」回归）
-C:\Python314\python.exe <repo>\_run\test_quoted_source.py       # 31 项：引用 mp3/语音 → 翻唱（含 file_id 换链接）
-C:\Python314\python.exe <repo>\_run\probe_quoted_download.py    # 真机：QQ 群文件直链能不能下下来 + 解码
+pip install -e ".[dev]"
+python -m pytest
 ```
 
-前两个脚本会起一个**假的 Gradio 后端**，所以不装 RVC 也能验证插件逻辑；
-第三个是本机真跑，报告分别在 `_run\rvc-report.txt`、`_run\rvc-flow-report.txt`、
-`_run\rvc-live-report.txt`。
+仓库的默认测试不依赖显卡或 RVC 后端。旧的 RVC 专项脚本保存在 `tests/_legacy/`，其中的路径和导入方式尚未适配本仓库，需要时可单独迁移。
 
 ---
 
-## 八、实测耗时（RTX 5070 Ti Laptop 12GB，`heidanningning.pth`）
+## 八、参考耗时（12GB 显存测试机，`your-model.pth`）
 
 | 场景 | 耗时 |
 | --- | --- |
@@ -253,20 +234,13 @@ C:\Python314\python.exe <repo>\_run\probe_quoted_download.py    # 真机：QQ �
 | 90 秒片段 | 20 秒 |
 
 > 第一次跑会慢，是因为要往显存里加载 hubert / rmvpe / 分离模型，之后就好了。
-> 插件会先把音频下到 `data/cache/<歌名>.mp3` 再上传给后端——后端拿**上传文件名**
+> 插件会先把音频下到 `data/rvc_cover/cache/<歌名>.mp3` 再上传给后端——后端拿**上传文件名**
 > 当 UVR 缓存 key，所以同一个歌名第二次能直接跳过人声分离。
 
 搜歌本身（jkapi 正常时）约 **1 秒**；jkapi 抽风时会退到 B 站，最坏 ≈16 秒给结论。
 
 ---
 
-## 九、启动 / 停止（整栈）
+## 九、启动 / 停止
 
-```powershell
-<repo>\start-bot.cmd              # 翻唱后端 + SnowLuma + QQ 注入 + OneBot + NcatBot
-<repo>\start-bot.cmd -NoRvc       # 只聊天，不起翻唱后端
-<repo>\stop-bot.ps1               # 停机器人（后端保持热着，下次翻唱快）
-<repo>\stop-bot.ps1 -StopRvc      # 连翻唱后端一起关
-```
-
-完整运维说明见 `<repo>\交接文档.md`。
+机器人的统一启动入口是仓库根目录的 `python main.py`。协议端（SnowLuma/QQ 注入）和 RVC 后端按各自的说明启动、停止；启动机器人前确认 `config.yaml` 的 `adapters` 指向协议端地址、`rvc_base_url` 指向后端地址。

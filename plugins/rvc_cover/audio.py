@@ -5,13 +5,12 @@
 - 找不到 ffmpeg 时插件不报错，而是退化成「发完整 mp3 文件」，保证功能可用
 
 查找顺序（谁先找到用谁）：
-1. 配置里手填的路径 ``ffmpeg_path``
+1. 配置里手填的 ``ffmpeg_path``
 2. 系统 PATH
-3. 插件目录 ``bin\\ffmpeg.exe``
-4. ``<repo>\\_run\\ffmpeg\\ffmpeg.exe``（我自己放静态版的位置）
-5. ``<repo>\\_run\\ffmpeg\\bin\\ffmpeg.exe``（官方压缩包解压后的常见结构）
-6. **RVC 整合包自带的 ffmpeg**（``<rvc-backend>\\*\\*\\ffmpeg.exe`` 与
-   ``...\\*\\runtime\\ffmpeg.exe``）——实测那个整合包里有两个，直接拿来用最省事
+3. 插件目录 ``bin``
+4. 统一配置 ``nbot.paths.ffmpeg_search_dirs``
+5. 统一配置 ``nbot.paths.rvc_backend_dirs`` 下的 RVC 整合包自带 ffmpeg
+   （在配置的根目录下最多向下找 4 层，兼容版本号目录和 ``runtime`` 子目录）
 """
 
 from __future__ import annotations
@@ -23,56 +22,72 @@ import shutil
 import subprocess
 from typing import List, Optional
 
+from nbot.config import get_path_list
+
 _PLUGIN_DIR = os.path.dirname(os.path.abspath(__file__))
 
-_EXTRA_DIRS: List[str] = [
-    os.path.join(_PLUGIN_DIR, "bin"),
-    r"<repo>\_run\ffmpeg",
-    r"<repo>\_run\ffmpeg\bin",
-]
 
-# 整合包里 ffmpeg 的位置（含 runtime 子目录），glob 兜住版本号变化。
-# 注意用正斜杠：glob 在 Windows 上认，写成反斜杠结尾的 raw string 会语法报错。
-_RVC_GLOBS: List[str] = [
-    "<rvc-backend>/*/*/ffmpeg.exe",
-    "<rvc-backend>/*/*/runtime/ffmpeg.exe",
-]
-_RVC_DIR_GLOBS: List[str] = [
-    "<rvc-backend>/*/*",
-    "<rvc-backend>/*/*/runtime",
-]
+def _extra_dirs(extra_dirs: Optional[List[str]] = None) -> List[str]:
+    if extra_dirs is None:
+        configured = [str(path) for path in get_path_list("ffmpeg_search_dirs")]
+    else:
+        configured = [str(path) for path in extra_dirs]
+    dirs = [os.path.join(_PLUGIN_DIR, "bin")]
+    for directory in configured:
+        dirs.append(directory)
+        dirs.append(os.path.join(directory, "bin"))
+    return dirs
 
 
-def _find(name: str, explicit: str = "") -> Optional[str]:
+def _rvc_roots(rvc_roots: Optional[List[str]] = None) -> List[str]:
+    if rvc_roots is None:
+        return [str(path) for path in get_path_list("rvc_backend_dirs")]
+    return [str(path) for path in rvc_roots]
+
+
+def _find(
+    name: str,
+    explicit: str = "",
+    extra_dirs: Optional[List[str]] = None,
+    rvc_roots: Optional[List[str]] = None,
+) -> Optional[str]:
     if explicit and os.path.isfile(explicit):
         return explicit
     hit = shutil.which(name)
     if hit:
         return hit
-    for d in _EXTRA_DIRS:
+    for d in _extra_dirs(extra_dirs):
         for fn in (f"{name}.exe", name):
             p = os.path.join(d, fn)
             if os.path.isfile(p):
                 return p
-    for pattern in _RVC_GLOBS:
-        for p in sorted(glob.glob(pattern)):
-            if os.path.basename(p).lower() == f"{name}.exe" and os.path.isfile(p):
-                return p
-    for pattern in _RVC_DIR_GLOBS:
-        for d in sorted(glob.glob(pattern)):
+    for root in _rvc_roots(rvc_roots):
+        candidates = [root, os.path.join(root, "bin")]
+        for depth in range(1, 5):
+            pattern = os.path.join(root, *(["*"] * depth), f"{name}.exe")
+            candidates.extend(sorted(glob.glob(pattern)))
+        for directory in candidates:
             for fn in (f"{name}.exe", name):
-                p = os.path.join(d, fn)
+                p = os.path.join(directory, fn)
                 if os.path.isfile(p):
                     return p
     return None
 
 
-def find_ffmpeg(explicit: str = "") -> Optional[str]:
-    return _find("ffmpeg", explicit)
+def find_ffmpeg(
+    explicit: str = "",
+    extra_dirs: Optional[List[str]] = None,
+    rvc_roots: Optional[List[str]] = None,
+) -> Optional[str]:
+    return _find("ffmpeg", explicit, extra_dirs=extra_dirs, rvc_roots=rvc_roots)
 
 
-def find_ffprobe(explicit: str = "") -> Optional[str]:
-    return _find("ffprobe", explicit)
+def find_ffprobe(
+    explicit: str = "",
+    extra_dirs: Optional[List[str]] = None,
+    rvc_roots: Optional[List[str]] = None,
+) -> Optional[str]:
+    return _find("ffprobe", explicit, extra_dirs=extra_dirs, rvc_roots=rvc_roots)
 
 
 def _run(cmd: List[str], timeout: float = 120.0) -> subprocess.CompletedProcess:

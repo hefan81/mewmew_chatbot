@@ -9,6 +9,8 @@ import time
 import requests
 from ncatbot.utils import get_log
 
+from nbot.config import get_qq_files_dir, owner_display
+
 LOG = get_log("DarlingChat")
 
 
@@ -110,8 +112,9 @@ def _is_who_are_you(text: str) -> bool:
 def _who_are_you_reply(group_name: str) -> str:
     """整活台词（群名按当前群动态填）"""
     name = (group_name or "").strip() or "这个"
+    owner = owner_display()
     return (
-        "你说得对喵~但是喵喵是一款由开发者(10001)开发的一款大型LLM自主聊天"
+        f"你说得对喵~但是喵喵是一款由{owner}开发的一款大型LLM自主聊天"
         "QQ群机器人agent喵~你将在QQ中探索一个被称作"
         f"「{name}」的幻想群聊对话框中，"
         "你可以与喵喵对话，邂逅性格各异、能力独特的群友们喵~"
@@ -125,8 +128,7 @@ _image_index = {"ts": 0.0, "map": {}}
 
 def _qq_image_roots():
     """QQ 数据根目录（Tencent Files\\<账号>\\nt_qq\\nt_data）"""
-    home = os.path.expanduser("~")
-    base = os.path.join(home, "Documents", "Tencent Files")
+    base = str(get_qq_files_dir())
     roots = []
     try:
         if os.path.isdir(base):

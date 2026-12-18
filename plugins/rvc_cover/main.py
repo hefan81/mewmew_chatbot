@@ -26,6 +26,8 @@ from ncatbot.event.qq import GroupMessageEvent, PrivateMessageEvent
 from ncatbot.plugin import NcatBotPlugin
 from ncatbot.utils import get_log
 
+from nbot.config import apply_plugin_config, get_plugin_data_dir
+
 from . import audio as audio_util
 from .music_api import (
     bili_headers,
@@ -183,6 +185,7 @@ class RvcCoverPlugin(NcatBotPlugin):
             "allowed_users": [],         # 空=所有人可用
             "allowed_groups": [],        # 空=所有群可用
         })
+        apply_plugin_config(self)
         self.data.setdefault("daily", {})
 
         self._last_req: Dict[str, float] = {}
@@ -190,7 +193,7 @@ class RvcCoverPlugin(NcatBotPlugin):
         self._workers: Dict[str, asyncio.Task] = {}
         self._current: Dict[str, asyncio.Task] = {}
         self._sem = asyncio.Semaphore(max(1, int(self.get_config("max_concurrent") or 1)))
-        self._data_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
+        self._data_dir = str(get_plugin_data_dir("rvc_cover"))
         self._out_dir = os.path.join(self._data_dir, "output")
         os.makedirs(self._out_dir, exist_ok=True)
 

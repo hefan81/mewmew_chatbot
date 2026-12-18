@@ -24,9 +24,10 @@ import requests
 from ncatbot.utils import get_log
 from openai import OpenAI
 
+from nbot.config import get_developer_name
+
 # ===== 模型配置 =====
-# 2026-11-26 起主模型从火山方舟切到百炼兼容网关（前缀缓存命中率高很多）：
-#   base_url: https://maas.qianwenaiapi.com/compatible-mode/v1
+# 主聊天默认模型；实际使用的 API 地址和 Key 由仓库根 config.yaml 的 nbot 段决定。
 DEFAULT_CHAT_MODEL = "qwen3.8-flash"        # 主聊天
 # 极简意图判定（改图 / 提醒 / 要不要回）：2026-11-30 从 qwen3.6-flash 换成 qwen3.7-flash。
 # 价格（元/百万 token，北京·0<Token≤256K）：
@@ -238,15 +239,15 @@ def ai_judge_hard_task(prompt: str, base_url: str, api_key: str,
 
 _human_style = True
 
-# 主人的昵称/QQ 由 main.on_load 按 config 注入，不在提示词里写死。
-_owner_name = "开发者"
+# 主人的昵称/QQ 由 main.on_load 按统一配置注入，不在提示词里写死。
+_owner_name = get_developer_name()
 _owner_id = ""
 
 
 def set_owner_info(name: str, qq: str = "") -> None:
     """设置主人的昵称与 QQ（写进提示词的关系层）"""
     global _owner_name, _owner_id
-    _owner_name = (name or "").strip() or "开发者"
+    _owner_name = (name or "").strip() or get_developer_name()
     _owner_id = str(qq or "").strip()
 
 

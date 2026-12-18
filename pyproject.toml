@@ -37,7 +37,7 @@ markers = [
 ]
 
 [tool.setuptools.packages.find]
-include = ["plugins*", "bridge*"]
+include = ["nbot*", "plugins*", "bridge*"]
 namespaces = true
 
 [tool.ruff]

@@ -5,6 +5,7 @@
 
 import os
 import re
+import site
 import sys
 import time
 
@@ -14,11 +15,16 @@ from ncatbot.event.qq import GroupMessageEvent, PrivateMessageEvent
 from ncatbot.plugin import NcatBotPlugin
 from ncatbot.utils import get_log
 
+from nbot.config import get_plugin_data_dir
+
 _log = get_log("meme_maker")
 
-# 修复：Python 3.14 默认禁用 user site-packages，手动添加路径
-_user_site = os.path.expandvars(r'%APPDATA%\Python\Python314\site-packages')
-if os.path.isdir(_user_site) and _user_site not in sys.path:
+# 修复：某些 Python 版本默认禁用 user site-packages，按当前解释器版本自动定位
+try:
+    _user_site = site.getusersitepackages()
+except Exception:
+    _user_site = ""
+if _user_site and os.path.isdir(_user_site) and _user_site not in sys.path:
     sys.path.insert(0, _user_site)
 
 from meme_generator import Image as MemeImage  # noqa: E402
@@ -102,7 +108,7 @@ class MemeMakerPlugin(NcatBotPlugin):
         self.headers = {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
         }
-        self.data_dir = os.path.join("plugins", "meme_maker", "data")
+        self.data_dir = str(get_plugin_data_dir("meme_maker"))
         os.makedirs(self.data_dir, exist_ok=True)
 
     async def on_load(self):
@@ -242,7 +248,7 @@ class MemeMakerPlugin(NcatBotPlugin):
 
         支持的写法：
           - "猫猫举牌"                  → ("猫猫举牌", "", "")
-          - "猫猫举牌 10001"        → ("猫猫举牌", "10001", "")
+          - "猫猫举牌 10001"            → ("猫猫举牌", "10001", "")
           - "摸qq123456"                → ("摸", "123456", "")
           - "猫猫举牌 生日快乐"          → ("猫猫举牌", "", "生日快乐")
         表情名必须能在 MEME_METHODS 里精确命中（取最长前缀），否则返回空。

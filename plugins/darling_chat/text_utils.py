@@ -3,6 +3,8 @@
 import re
 from typing import List
 
+from nbot.config import get_bot_qq
+
 from .ai_client import _should_keep_bare_reply
 from .common import LOG
 
@@ -217,11 +219,13 @@ def has_reminder_intent(text: str) -> bool:
     return False
 
 
-def extract_at_user_ids(event, bot_qq: str = "10002") -> List[str]:
+def extract_at_user_ids(event, bot_qq: str | None = None) -> List[str]:
     """提取消息中@的人的QQ号（排除bot自己）
 
     用于提醒其他人功能：用户@喵喵 + @小明，创建提醒小明的闹钟
     """
+    if bot_qq is None:
+        bot_qq = get_bot_qq()
     at_ids = []
     try:
         for seg in event.message:

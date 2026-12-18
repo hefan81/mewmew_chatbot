@@ -26,6 +26,13 @@ from typing import Any, Dict
 import ncatbot.core  # noqa: F401
 from ncatbot.plugin import NcatBotPlugin
 
+from nbot.config import (
+    apply_plugin_config,
+    get_developer_name,
+    get_developer_qq,
+    get_plugin_data_dir,
+)
+
 from .ai_client import (
     deep_thinking_enabled,
     human_style_enabled,
@@ -151,7 +158,7 @@ class DarlingChatPlugin(
             "bad_id": "",
             "good_id": "",
             # 主人的群昵称：写进提示词的关系层（只影响称呼/亲疏，不影响说话风格）
-            "owner_name": "开发者",
+            "owner_name": "",
             "history_limit": 30,
             "history_max_chars": 3000,
             # 聊天记录策略（前缀缓存友好版）：一直往后追加，超过 history_trim_at 字才裁剪，
@@ -284,13 +291,15 @@ class DarlingChatPlugin(
             # 主聊天是否给模型挂 web_search 工具（关掉就退回 chat/completions 的 enable_search）
             "web_search_tool": True,
         })
+        # 身份、API Key、地址和路径由仓库根的 nbot.config 统一管理。
+        apply_plugin_config(self)
         set_deep_thinking(
             bool(self.get_config("deep_thinking")),
             smart=bool(self.get_config("deep_thinking_smart")),
         )
         set_human_style(bool(self.get_config("human_style")))
-        set_owner_info(str(self.get_config("owner_name") or "开发者"),
-                       str(self.get_config("good_id") or ""))
+        set_owner_info(str(self.get_config("owner_name") or get_developer_name()),
+                       str(self.get_config("good_id") or get_developer_qq()))
         set_web_search_tool(bool(self.get_config("web_search_tool", True)))
         LOG.info("[联网] 主聊天搜索工具%s（配置项 web_search_tool）",
                  "已挂载，由模型自己决定搜不搜" if web_search_tool_enabled() else "关闭")
@@ -399,7 +408,7 @@ class DarlingChatPlugin(
         _cr_key = str(self.get_config("deepseek_api_key") or "")
         self.code_runner = CodeRunner(_cr_base, _cr_key) if (_cr_base and _cr_key) else None
         # 初始化提醒管理器
-        reminder_dir = os.path.join("plugins", "darling_chat", "data")
+        reminder_dir = str(get_plugin_data_dir("darling_chat"))
         os.makedirs(reminder_dir, exist_ok=True)
         self.reminder_manager = ReminderManager(reminder_dir)
         self.reminder_manager.set_api(self.api)
@@ -415,5 +424,3 @@ class DarlingChatPlugin(
         # 补录完再裁一次：保证今天第一次请求的前缀足够短（缓存过夜就失效了）
         self._trim_histories_on_startup()
         LOG.info("DarlingChat 插件已加载")
-
-
