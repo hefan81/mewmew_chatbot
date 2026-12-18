@@ -25,7 +25,7 @@ python main.py
    - 火山方舟 API 基础地址和 Key；
    - JKAPI Key（RVC 插件用）；
    - 共享数据目录、FFmpeg 路径及搜索目录、RVC 后端搜索目录；
-   - QQ 本地文件根目录、自定义表情包目录、自定义 slang 回复表路径。
+   - QQ 本地文件根目录、自定义表情包目录、自定义 slang 回复表路径、SnowLuma 消息数据库路径（仅每日统计使用，可留空）。
 4. 填写完成后写回 `config.yaml`，密钥字段在终端使用 `getpass` 隐藏输入。非交互环境（例如 CI）不会等待输入，而是提示先运行 `python main.py --init-config`。
 
 向导只在终端交互时运行；填错或需要修改时可随时重跑：
@@ -72,6 +72,7 @@ nbot:
     qq_files_dir: ""
     meme_dir: ""
     slang_reply_table: ""
+    snowluma_db: ""
 plugin:
   plugin_configs:
     darling_chat:
@@ -112,15 +113,20 @@ Key 也可以只放在环境变量中，环境变量优先于 YAML：
 
 | 字段 | 默认 | 说明 |
 | --- | --- | --- |
-| `nbot.paths.data_dir` | `data` | 插件运行数据根目录；每个插件使用 `<data_dir>/<plugin_name>/` |
+| `nbot.paths.data_dir` | `data` | 插件运行数据根目录；每个插件使用 `<data_dir>/<plugin_name>/`，AI 用量日志使用 `<data_dir>/metrics/usage.jsonl` |
 | `nbot.paths.ffmpeg` | 空 | FFmpeg 可执行文件；为空时在 `PATH`、插件自带 `bin/` 和 `ffmpeg_search_dirs` 中查找 |
 | `nbot.paths.ffmpeg_search_dirs` | `[]` | 额外 FFmpeg/ffprobe 搜索目录，多个用分号分隔时也支持 |
 | `nbot.paths.rvc_backend_dirs` | `[]` | RVC 后端根目录列表；插件只会在这些目录下最多 4 层寻找 `ffmpeg`/`ffprobe`，不再扫描固定盘符 |
 | `nbot.paths.qq_files_dir` | 空 | QQ 本地文件根目录；为空时用 `~/Documents/Tencent Files` |
 | `nbot.paths.meme_dir` | 空 | 自定义表情包目录；为空时使用 `data/meme_maker`（插件自带表情包作为兜底） |
 | `nbot.paths.slang_reply_table` | 空 | 自定义 slang 回复表；为空时使用 `data/darling_chat/slang_replies.json` |
+| `nbot.paths.snowluma_db` | 空 | SnowLuma 的 `messages.db` 路径；供 `python -m nbot.stats` 只读统计每日活跃用户和消息量，留空则不启用 |
 
 `darling_chat` 的提醒和 slang 文件、`rvc_cover` 的缓存、`meme_maker` 的头像缓存都落在 `data_dir` 下。升级旧机器时，把旧 `NcatBot/data/<plugin>/` 和旧 `NcatBot/plugins/<plugin>/data/` 合并到对应的 `data/<plugin>/` 即可；这些目录同样被 `.gitignore` 忽略。
+
+### AI 用量日志
+
+AI 用量日志不需要单独的配置项，固定写入 `<data_dir>/metrics/usage.jsonl`；`python -m nbot.stats --metrics <路径>` 可以临时指定其他日志文件。日志由 `plugins/darling_chat/ai_client.py` 的客户端包装器自动追加，每个 API 调用一行 JSON，只包含时间、API 类型、模型、耗时、输入/输出/总 token、缓存/推理 token、联网/图片搜索计数和成功/失败标记，不包含 prompt、回复正文、用户标识或密钥。该目录被 `.gitignore` 排除。`data_dir` 被修改后，新日志会写到新目录，历史记录不会自动搬移。
 
 ### 插件自己的配置
 

@@ -145,6 +145,7 @@ def test_wizard_writes_central_config(tmp_path: Path) -> None:
             "D:/QQ Files",  # qq files dir
             "D:/memes",  # meme dir
             "D:/slang.json",  # slang table
+            "",  # snowluma db (optional)
         ]
     )
     out: list[str] = []
@@ -163,6 +164,7 @@ def test_wizard_writes_central_config(tmp_path: Path) -> None:
     assert result["nbot"]["llm"]["ark_base_url"] == cfg.DEFAULT_ARK_BASE_URL
     assert result["nbot"]["api_keys"]["ark"] == "ark-new"
     assert result["nbot"]["paths"]["ffmpeg_search_dirs"] == ["D:/ffmpeg", "D:/tools"]
+    assert result["nbot"]["paths"]["snowluma_db"] == ""
     assert result["adapters"][0]["config"]["ws_token"] == "ws-token"
     saved = cfg.load_config(target)
     assert saved["nbot"]["api_keys"]["deepseek"] == "sk-new"

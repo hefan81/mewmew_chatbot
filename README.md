@@ -21,6 +21,8 @@ mewmew_chatbot 是运行在 [NcatBot](https://github.com/ncatbot/NcatBot) 之上
 | `plugins/meme_maker/` | 头像/引用图合成表情包 |
 | `bridge/` | 运行在 NcatBot 主体上的少量桥接模块（发送消息登记、延迟/重连补丁） |
 | `nbot/config.py` | 统一配置读取、首次启动向导、旧配置迁移与插件配置注入 |
+| `nbot/stats.py` | 每日活跃用户、消息量与 AI 用量统计（只读 SnowLuma 消息数据库和本地用量日志） |
+| `nbot/usage.py` | AI 调用的本地用量记录、缓存/搜索计数和 OpenAI 客户端包装器 |
 | `main.py` | 仓库根启动入口：先确认配置，再启动 NcatBot |
 | `tests/` | pytest 测试 |
 | `docs/` | 架构、测试、评测与运维文档 |
@@ -57,7 +59,7 @@ python main.py
 
 ## 首次启动与统一配置
 
-第一次在一台新设备上运行 `python main.py` 时，启动器会依次询问：机器人 QQ、开发者 QQ、开发者昵称、协议端地址与 Token、DeepSeek/火山方舟/JKAPI 的 API Key，以及数据目录、FFmpeg、RVC 后端、QQ 本地文件、表情包和 slang 表等路径。填完后写入仓库根目录的 `config.yaml`（已在 `.gitignore` 中忽略，不会提交）。
+第一次在一台新设备上运行 `python main.py` 时，启动器会依次询问：机器人 QQ、开发者 QQ、开发者昵称、协议端地址与 Token、DeepSeek/火山方舟/JKAPI 的 API Key，以及数据目录、FFmpeg、RVC 后端、QQ 本地文件、表情包、slang 表和 SnowLuma 消息数据库等路径。填完后写入仓库根目录的 `config.yaml`（已在 `.gitignore` 中忽略，不会提交）。
 
 ```bash
 python main.py                 # 首次运行自动进入向导；已配置则直接启动
@@ -72,6 +74,30 @@ python main.py --config D:/path/to/config.yaml
 
 配置与密钥不进入仓库：`config.yaml`、`.env*`、`**/data/`、日志和模型文件都已加入 `.gitignore`。
 
+## 每日统计
+
+仓库自带一个只读统计工具，用于查看每天有多少活跃用户、发送了多少消息，以及 AI 调用的 token 消耗、缓存命中率和联网搜索次数。消息数据直接读取 SnowLuma 的 `messages.db`，AI 用量读取本地日志；工具不修改这些数据源，也不输出消息内容、QQ 号或密钥。
+
+先在 `config.yaml` 的 `nbot.paths.snowluma_db` 填写数据库路径（通常是 SnowLuma 的 `data/<机器人QQ>/messages.db`），再运行：
+
+```bash
+python -m nbot.stats              # 全部有记录的日期
+python -m nbot.stats --days 7     # 最近 7 天，没有数据的日期显示 0
+python -m nbot.stats --json       # 输出 JSON，便于脚本处理
+python -m nbot.stats --database D:/SnowLuma/data/10001/messages.db
+python -m nbot.stats --metrics D:/path/to/usage.jsonl
+```
+
+AI 用量日志默认写入 `<data_dir>/metrics/usage.jsonl`，由 `plugins/darling_chat/ai_client.py` 的客户端包装器自动记录，不需要新增配置项；`--metrics` 可以临时指定另一个日志文件。该目录被 `.gitignore` 排除，记录从接入包装器后开始，Bot 重启后才会生效，历史调用无法补录。
+
+统计口径：
+
+- `活跃用户` 是当天发过消息的非机器人 QQ 去重数；`用户消息` 是非机器人发送的消息数；机器人自己发出的消息单列为 `Bot消息`；日期按运行机器的本地时区划分。
+- `API调用` 是成功调用数，失败调用单列；`输入Token`、`输出Token`、`总Token` 汇总 API 返回的 usage；`缓存命中率` 是缓存输入 token / 全部输入 token（不是缓存输出，也不按模型分开）；`联网搜索`、`图片搜索` 是实际搜索工具调用次数（Chat Completions 会自动传 `include_tool_usage` 以取得计数）；`平均耗时` 包含成功和失败调用。
+- `python -m nbot.stats --days N` 会同时筛选消息和 AI 用量，并为缺失日期补 0；不带 `--days` 时只显示各自有记录的日期。JSON 输出包含 `rows`、`totals`、`usage_rows`、`usage_totals`。
+
+该工具目前只支持 SnowLuma 的 `messages.db` 结构；AI 用量只覆盖经过 `ai_client` 包装器的调用。
+
 ## 文档
 
 - [架构说明](docs/ARCHITECTURE.md)
@@ -81,7 +107,7 @@ python main.py --config D:/path/to/config.yaml
 ## 当前重构状态
 
 `plugins/darling_chat` 已完成模块化拆分：`main.py` 从约 5180 行降到约 530 行，业务逻辑按职责拆分到 `state.py`、`messaging.py`、`context.py`、`handlers.py` 等模块，并对原有的 114 个方法做了结构对齐校验，pytest 与 ruff 均通过。
-统一配置与首次启动向导已接入，pytest 当前 121 项通过。
+统一配置与首次启动向导、每日统计工具已接入，pytest 当前 131 项通过。
 
 已建立离线评测基线：289 条确定性决策用例，当前通过 285 条（98.62%），详见 [评测说明](docs/EVAL.md)。评测只覆盖规则/纯函数层，不包含模型回复质量和真实 QQ 链路。
 

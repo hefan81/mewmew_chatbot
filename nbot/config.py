@@ -47,6 +47,7 @@ _NBOT_DEFAULTS: dict[str, Any] = {
         "qq_files_dir": "",
         "meme_dir": "",
         "slang_reply_table": "",
+        "snowluma_db": "",
     },
 }
 
@@ -561,6 +562,11 @@ def run_wizard(
         "自定义 slang 回复表路径（留空使用插件内置表）",
         str(_get_nested(nbot, "paths.slang_reply_table", "") or ""),
     )
+    snowluma_db = _prompt(
+        ask,
+        "SnowLuma 消息数据库路径（用于每日统计，可留空）",
+        str(_get_nested(nbot, "paths.snowluma_db", "") or ""),
+    )
 
     base["bot_uin"] = bot_qq
     base["root"] = dev_qq
@@ -581,6 +587,7 @@ def run_wizard(
     _set_nested(nbot, "paths.qq_files_dir", qq_files_dir)
     _set_nested(nbot, "paths.meme_dir", meme_dir)
     _set_nested(nbot, "paths.slang_reply_table", slang_table)
+    _set_nested(nbot, "paths.snowluma_db", snowluma_db)
     adapter_config["ws_uri"] = ws_uri
     adapter_config["ws_token"] = ws_token
 

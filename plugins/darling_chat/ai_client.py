@@ -25,6 +25,7 @@ from ncatbot.utils import get_log
 from openai import OpenAI
 
 from nbot.config import get_developer_name
+from nbot.usage import wrap_openai_client
 
 # ===== 模型配置 =====
 # 主聊天默认模型；实际使用的 API 地址和 Key 由仓库根 config.yaml 的 nbot 段决定。
@@ -407,9 +408,14 @@ def parse_local_datetime(text: str) -> Optional[float]:
 # 工具函数
 # ================================================================
 
-def _client(base_url: str, api_key: str, timeout: float = 45.0) -> OpenAI:
-    """统一的 SDK 客户端：限制超时 + 不自动重试（群里等不起一次挂 5 分钟）"""
-    return OpenAI(api_key=api_key, base_url=base_url, timeout=timeout, max_retries=0)
+def _client(base_url: str, api_key: str, timeout: float = 45.0) -> Any:
+    """统一的 SDK 客户端：限制超时 + 不自动重试（群里等不起一次挂 5 分钟）
+
+    返回值包装了 chat.completions 与 responses 的 create，用于记录每次调用的
+    token、缓存和联网搜索计数；统计失败不会影响业务调用。
+    """
+    client = OpenAI(api_key=api_key, base_url=base_url, timeout=timeout, max_retries=0)
+    return wrap_openai_client(client)
 
 
 def _log_cache_usage(tag: str, response) -> None:

@@ -33,6 +33,7 @@ nbot:
     qq_files_dir: ""
     meme_dir: ""
     slang_reply_table: ""
+    snowluma_db: ""
 # 插件自己的调参项；身份、Key、LLM 地址和路径由 nbot 段统一注入。
 plugin:
   plugin_configs:

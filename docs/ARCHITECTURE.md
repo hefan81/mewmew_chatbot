@@ -6,6 +6,7 @@
 - 业务方法按职责拆成 `Mixin`，共享同一个插件实例上的 `self.data`、`self.config`、`self.api` 等属性。
 - 纯函数和独立管理器放到普通模块，方便单测，不依赖插件生命周期。
 - 身份、API Key 和本机路径统一由 `nbot.config` 管理，插件只声明业务默认值；首次启动由根目录 `main.py` 引导。
+- AI 调用统一经 `ai_client` 的客户端包装器写入本地用量日志，统计工具只读汇总；日志只含调用元数据。
 - 对插件外部保持 `plugins.darling_chat.main` 的旧导入路径，兼容 `__all__` 重新导出。
 - 启动入口唯一：只支持在仓库根目录执行 `python main.py`；该入口负责统一配置、旧配置迁移和 `bridge/` 导入路径，直接让 NcatBot 加载本仓库插件不在支持范围内。
 
@@ -15,6 +16,8 @@
 main.py                 仓库根启动器：配置向导、迁移、启动 NcatBot
 nbot/
   config.py             统一配置读写、路径解析、插件配置注入
+  stats.py              每日活跃用户与消息量统计（只读 SnowLuma 数据库）
+  usage.py              AI 用量记录、缓存/搜索计数与 OpenAI 客户端包装器
 plugins/
   darling_chat/          核心聊天插件
     main.py              入口：默认配置、on_load、DarlingChatPlugin 组合
@@ -41,6 +44,8 @@ tests/
   conftest.py            测试导入路径
   test_*.py              当前 pytest 基线
   test_config.py        统一配置、向导、迁移、注入测试
+  test_stats.py         每日统计聚合与命令行测试
+  test_usage.py         AI 用量记录、聚合与客户端包装器测试
 eval/
   dataset.jsonl          确定性决策层评测集
   adapters.py            任务 → 生产纯函数映射
@@ -99,7 +104,7 @@ class DarlingChatPlugin(
 2. 入口做过滤、触发条件判断，并交给 `ContextMixin._prepare_reply` 准备上下文。
 3. `StateMixin` 负责记录历史、解析引用消息、读取群成员和群名缓存。
 4. `ContextMixin` 补充链接正文、黑话、用户近期上下文、暂存图片等动态内容。
-5. `ai_client` 发起模型调用；需要工具调用时走 `chat_with_tools` 等接口。
+5. `ai_client` 发起模型调用；客户端包装器记录 token、缓存和搜索计数；需要工具调用时走 `chat_with_tools` 等接口。
 6. 结果经过 `SpeechMixin` 的发言预算、`UnlimitedMixin` 的群模式判断，再由 `MessagingMixin` 分段发送。
 7. `MemeMixin` 可能在回复中插入表情包；`BufferingMixin` 负责活跃期消息合并。
 
@@ -113,6 +118,7 @@ class DarlingChatPlugin(
 - `plugins/darling_chat/state.py`、`humanize_delay.py` 等会 `import msg_registry`。运行和测试时需要让 `bridge/` 位于 `sys.path`；测试由 `tests/conftest.py` 自动处理。
 - 运行插件统一走根目录 `main.py`：它会固定工作目录、设置 `NCATBOT_CONFIG_PATH`、把 `bridge/` 加入导入路径，并用 `BotClient(plugins_dir=仓库/plugins)` 加载本仓库插件，不再依赖 NcatBot 目录下的插件副本。
 - 插件配置分两层：插件 `on_load` 里的 `init_defaults()` 只提供默认值；中央配置通过 `apply_plugin_config(self)` 注入身份、密钥、地址和路径，只覆盖这些共享项，保留插件自己的调参项。凭据和绝对路径不进入源码或版本库：`config.yaml`、`.env*`、`**/data/` 都在 `.gitignore` 中。
+- AI 用量日志位于 `<data_dir>/metrics/usage.jsonl`，只记录时间、API 类型、模型、耗时、token/缓存/搜索计数和成功/失败，不记录 prompt、回复正文、用户标识或密钥；目录被 `.gitignore` 排除。
 
 ## 测试与质量命令
 
@@ -125,7 +131,7 @@ python -m eval
 
 当前基线：
 
-- `pytest`：121 项通过；
+- `pytest`：131 项通过；
 - `ruff check .`：通过；
 - `python -m eval`：285 / 289 通过（98.62%），详见 `docs/EVAL.md`；
 
