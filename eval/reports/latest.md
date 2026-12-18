@@ -2,9 +2,9 @@
 
 > 本报告由 `python -m eval` 自动生成。评测覆盖确定性决策层，不调用任何模型或网络服务。
 
-- 生成时间（UTC）：2026-12-18T12:04:32+00:00
+- 生成时间（UTC）：2026-12-18T12:05:18+00:00
 - Python：3.14.0
-- Git：`f2e7025`（工作区有未提交改动）
+- Git：`45dd9f1`
 - 数据集：`eval/dataset.jsonl`（289 条用例，SHA-256 `99f7dad8101ad6cd08231ab443a89c67ff2d9910ba3525ea6b7873762a80bad8`）
 
 ## 总览
@@ -269,7 +269,7 @@
 
 ```bash
 python -m eval
-python -m eval --fail-under 0.90
+python -m eval --fail-under 0.95
 ```
 
 评测范围、指标定义、数据集扩展方式和当前已知局限见 `docs/EVAL.md`。
