@@ -1,10 +1,10 @@
-# Nbot 评测报告
+# mewmew_chatbot 评测报告
 
 > 本报告由 `python -m eval` 自动生成。评测覆盖确定性决策层，不调用任何模型或网络服务。
 
-- 生成时间（UTC）：2026-12-18T12:05:18+00:00
+- 生成时间（UTC）：2026-12-18T14:32:48+00:00
 - Python：3.14.0
-- Git：`45dd9f1`
+- Git：`baf31cd`
 - 数据集：`eval/dataset.jsonl`（289 条用例，SHA-256 `99f7dad8101ad6cd08231ab443a89c67ff2d9910ba3525ea6b7873762a80bad8`）
 
 ## 总览
