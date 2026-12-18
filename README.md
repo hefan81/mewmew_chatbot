@@ -12,7 +12,7 @@
 | `bridge/` | 运行在 NcatBot 主体上的少量桥接模块（发送消息登记、延迟/重连补丁） |
 | `nbot/config.py` | 统一配置读取、首次启动向导、旧配置迁移与插件配置注入 |
 | `main.py` | 仓库根启动入口：先确认配置，再启动 NcatBot |
-| `tests/` | pytest 测试；`tests/_legacy/` 为重构前的历史脚本，待逐个迁移 |
+| `tests/` | pytest 测试 |
 | `docs/` | 架构、测试、评测与运维文档 |
 
 ## 环境要求

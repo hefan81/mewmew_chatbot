@@ -37,10 +37,9 @@ bridge/
   humanize_delay.py      出站消息随机延迟补丁
   infinite_reconnect.py  WebSocket 重连次数补丁
 tests/
-  conftest.py            测试导入路径与旧脚本隔离
+  conftest.py            测试导入路径
   test_*.py              当前 pytest 基线
   test_config.py        统一配置、向导、迁移、注入测试
-  _legacy/               重构前脚本，仅作参考，不参与收集
 eval/
   dataset.jsonl          确定性决策层评测集
   adapters.py            任务 → 生产纯函数映射
@@ -125,7 +124,6 @@ python -m eval
 - `pytest`：118 项通过；
 - `ruff check .`：通过；
 - `python -m eval`：285 / 289 通过（98.62%），详见 `docs/EVAL.md`；
-- `tests/_legacy/` 保留旧脚本，但由 `conftest.py` 排除在 pytest 收集之外。
 
 ## 后续文档
 

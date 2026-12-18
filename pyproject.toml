@@ -43,7 +43,7 @@ namespaces = true
 [tool.ruff]
 target-version = "py312"
 line-length = 120
-exclude = ["tests/_legacy", "plugins/darling_chat/meme"]
+exclude = ["plugins/darling_chat/meme"]
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I"]
