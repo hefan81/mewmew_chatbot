@@ -9,17 +9,19 @@ ai_client — darling_chat 插件的 AI 调用模块
   - VisualDarlingChat: 视觉聊天类（图片识别）
 """
 
-import os
-import re
-import json
-import random
-import time
 import base64
-import traceback
+import json
 import math
+import re
+import time
+import traceback
 import urllib.parse
 from datetime import datetime
-from typing import Optional, List, Dict, Any, Tuple
+from typing import Any, Dict, List, Optional, Tuple
+
+import requests
+from ncatbot.utils import get_log
+from openai import OpenAI
 
 # ===== 模型配置 =====
 # 2026-11-26 起主模型从火山方舟切到百炼兼容网关（前缀缓存命中率高很多）：
@@ -365,11 +367,6 @@ AT_RULE_TEMPLATE = """
 ——名单结束——
 如果希望@某人，在回答中直接写 @QQ号 或 @昵称（例如 @123456 或 @张三），喵喵会自动转换成真正的@。
 只能@名单里出现的人，不要编造QQ号或昵称。"""
-
-import requests
-from openai import OpenAI
-
-from ncatbot.utils import get_log
 
 LOG = get_log("DarlingChat")
 
@@ -1417,8 +1414,9 @@ class VisualDarlingChat:
         图片本身较小（长边已 <= max_side）时不做缩放，仅转为 JPEG。
         """
         try:
-            from PIL import Image
             import io
+
+            from PIL import Image
             img = Image.open(io.BytesIO(data))
             img = img.convert("RGB")
             w, h = img.size
@@ -1441,14 +1439,12 @@ class VisualDarlingChat:
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36',
             'Referer': 'https://qun.qq.com/',
         }
-        last_err = None
         for attempt in range(3):
             try:
                 response = requests.get(image_url, headers=headers, timeout=15)
                 response.raise_for_status()
                 return response.content
             except Exception as e:
-                last_err = e
                 LOG.error("下载图片失败(第%d次): %s", attempt + 1, e)
                 if attempt < 2:
                     time.sleep(2.0 * (attempt + 1))
@@ -1624,13 +1620,6 @@ class VisualDarlingChat:
                 "2. 可能所属的作品（游戏/动漫）\n"
                 "3. 2-3个最可能的角色名候选，按可能性排序，格式：角色名（作品名）"
             )
-            coarse_input = [
-                {"role": "system", "content": coarse_system},
-                {"role": "user", "content": [
-                    {"type": "input_text", "text": "请分析这张图片中的角色。"},
-                    {"type": "input_image", "image_url": f"data:image/jpeg;base64,{image_base64}"}
-                ]}
-            ]
             try:
                 coarse_resp = self.client.chat.completions.create(
                     model=self.model_id,
@@ -1832,8 +1821,9 @@ IDENTIFY_SYSTEM = (
 def _shrink_image_bytes(data: bytes, max_side: int = 768, quality: int = 88) -> bytes:
     """把图片缩到长边 max_side 并转 JPEG（认角色时细节比像素重要，768 够用）"""
     try:
-        from PIL import Image
         import io
+
+        from PIL import Image
         img = Image.open(io.BytesIO(data))
         img = img.convert("RGB")
         w, h = img.size
@@ -1866,8 +1856,9 @@ _IMAGE_SIZE_TIER_PIXELS = {
 def _image_aspect_ratio(data: bytes) -> Optional[float]:
     """读参考图的宽高比；读不到返回 None（之后按 1:1 兜底）"""
     try:
-        from PIL import Image
         import io
+
+        from PIL import Image
         with Image.open(io.BytesIO(data)) as img:
             w, h = img.size
         if w > 0 and h > 0:

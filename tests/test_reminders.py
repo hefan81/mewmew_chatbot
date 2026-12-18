@@ -79,7 +79,7 @@ async def test_format_empty(manager):
 async def test_run_group_reminder(manager, monkeypatch):
     api = _FakeAPI()
     manager.set_api(api)
-    monkeypatch.setattr("plugins.darling_chat.main.random.uniform", lambda a, b: 0.0)
+    monkeypatch.setattr("plugins.darling_chat.reminders.random.uniform", lambda a, b: 0.0)
     fired = []
     manager.on_trigger_callback = lambda uid, gid: fired.append((uid, gid))
 
