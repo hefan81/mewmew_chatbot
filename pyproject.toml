@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "nbot"
 version = "0.1.0"
-description = "喵喵 — 基于 NcatBot 的 QQ 多模态 AI 聊天与 RVC 翻唱机器人"
+description = "喵喵 — 运行在 NcatBot 之上的第三方 QQ 多模态 AI 聊天与 RVC 翻唱机器人插件集"
 readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "MIT" }

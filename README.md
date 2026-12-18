@@ -1,6 +1,13 @@
 # Nbot（喵喵）
 
-基于 [NcatBot](https://github.com/ncatbot/NcatBot) 的 QQ 群聊多模态 AI 机器人与 RVC 翻唱插件集合。
+Nbot 是运行在 [NcatBot](https://github.com/ncatbot/NcatBot) 之上的第三方 QQ 群聊多模态 AI 机器人与 RVC 翻唱插件集合。它不是 NcatBot 的 fork，也不包含或重新分发 NcatBot 的源码。
+
+## 与 NcatBot 的关系
+
+- **上游项目**：NcatBot（<https://github.com/ncatbot/NcatBot>，PyPI：`ncatbot5`）由 NcatBot 开发项目组维护，负责 OneBot v11 接入、事件分发和插件加载。本项目与 NcatBot 开发项目组没有官方隶属关系。
+- **本项目负责**：`plugins/` 下的插件、`nbot/config.py` 的统一配置与首次启动向导、根目录启动器、`bridge/` 运行时补丁，以及 `eval/` 评测。
+- **依赖方式**：通过 `pyproject.toml` 依赖 `ncatbot5>=5.5.7`，不从本仓库复制 NcatBot 源码。`bridge/` 通过 monkeypatch 修改 NcatBot 的进程内行为（如出站消息延迟、WebSocket 重连次数），不修改 site-packages；这些钩子依赖 NcatBot 内部实现，升级 NcatBot 后可能需要回归验证。
+- **上游许可证**：NcatBot 仓库的 [`LICENSE`](https://github.com/ncatbot/NcatBot/blob/main/LICENSE) 是 **NcatBot Non-Commercial License（非商业许可证）**，限制商业用途；其 `pyproject.toml` 中的 `MIT` 字段与 `LICENSE` 不一致。使用、修改或分发 NcatBot 时请以 NcatBot 上游的实际许可证为准，公开或商用前请核对。本仓库自身的 MIT 许可证不会替代或放宽 NcatBot 的许可证。
 
 ## 包含的内容
 
@@ -67,6 +74,8 @@ python main.py --config D:/path/to/config.yaml
 
 部署时请注意：NcatBot 目录下的插件副本与本仓库不会自动联动，运行前需要确认实际加载的是本仓库版本。
 
-## License
+## 许可证与第三方
 
-MIT
+本仓库自身代码采用 MIT 许可证，见 [LICENSE](LICENSE)。
+
+NcatBot 是其版权持有人独立发布的第三方项目，使用它时需要遵守 NcatBot 的许可证（见上文“与 NcatBot 的关系”）；本仓库不包含 NcatBot 源码。上游 `LICENSE` 当前为非商业许可证，若需商业使用请先向 NcatBot 项目组确认授权。

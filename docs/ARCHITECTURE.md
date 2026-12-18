@@ -104,7 +104,10 @@ class DarlingChatPlugin(
 
 ## 模块依赖与导入约束
 
+- 本仓库是 NcatBot 的第三方插件集合，不是 NcatBot 的 fork，也不包含或重新分发 NcatBot 源码；NcatBot 通过 `ncatbot5` 依赖安装。
 - 本仓库依赖 **NcatBot 5.5.7**（PyPI 包名 `ncatbot5`）。旧包 `ncatbot`（4.x）与 5.x 共用 `ncatbot` 顶级包，不能同时安装。
+- `bridge/` 以 monkeypatch 方式依赖 NcatBot 内部实现（`OB11Protocol.call`、`_MAX_RECONNECT_ATTEMPTS` 等），不修改 site-packages；升级 NcatBot 后需要回归验证。
+- 许可证：本仓库自身代码为 MIT；NcatBot 上游 `LICENSE` 为非商业许可证（与上游 `pyproject.toml` 的 MIT 字段不一致），使用 NcatBot 时须遵守其 `LICENSE`。
 - NcatBot 5.5.7 的 `ncatbot.core` 与 `ncatbot.plugin` 存在循环导入。`main.py` 在导入 `NcatBotPlugin` 之前先执行 `import ncatbot.core`；测试里如果直接写 `from ncatbot.plugin import ...`，可能在没有先导入插件入口时触发循环导入。
 - `plugins/darling_chat/state.py`、`humanize_delay.py` 等会 `import msg_registry`。运行和测试时需要让 `bridge/` 位于 `sys.path`；测试由 `tests/conftest.py` 自动处理。
 - 运行插件统一走根目录 `main.py`：它会固定工作目录、设置 `NCATBOT_CONFIG_PATH`、把 `bridge/` 加入导入路径，并用 `BotClient(plugins_dir=仓库/plugins)` 加载本仓库插件，不再依赖 NcatBot 目录下的插件副本。
