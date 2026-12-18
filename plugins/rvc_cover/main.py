@@ -492,7 +492,7 @@ class RvcCoverPlugin(NcatBotPlugin):
         uid = str(event.user_id)
 
         if not self._allowed(gid, uid):
-            await self._reply(event, is_group, f"这个群/你还没被允许点歌喵~")
+            await self._reply(event, is_group, "这个群/你还没被允许点歌喵~")
             return
 
         if kind == "help":
@@ -522,7 +522,7 @@ class RvcCoverPlugin(NcatBotPlugin):
                         "（也可以**引用**群里的一条 mp3/语音，再说「翻唱」）")
                     return
             if not arg:
-                await self._reply(event, is_group, f"要翻唱哪首呀喵~ 例：翻唱 晴天")
+                await self._reply(event, is_group, "要翻唱哪首呀喵~ 例：翻唱 晴天")
                 return
             await self._submit(event, is_group, kind, arg)
 
@@ -695,7 +695,7 @@ class RvcCoverPlugin(NcatBotPlugin):
         if dropped:
             await self._reply(event, is_group, f"清掉了排队的 {dropped} 首喵~")
             return
-        await self._reply(event, is_group, f"现在没有在录的歌喵~")
+        await self._reply(event, is_group, "现在没有在录的歌喵~")
 
     # -------------------------------------------------------------- 主流程
     async def _run_one(self, item: Dict[str, Any]):
@@ -715,7 +715,7 @@ class RvcCoverPlugin(NcatBotPlugin):
                                   f"双击桌面上的「AI翻唱后端」图标，等它把两个黑窗口都开起来就行")
                 return
 
-            roles = await client.load_signature()
+            await client.load_signature()
             supports_direct = client.supports_direct_link
 
             # ---- 1. 找音源 ----

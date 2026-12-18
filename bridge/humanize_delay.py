@@ -21,9 +21,8 @@ import random
 import time
 from typing import Optional
 
-from ncatbot.adapter.napcat.connection.protocol import OB11Protocol
-
 import msg_registry
+from ncatbot.adapter.napcat.connection.protocol import OB11Protocol
 
 # 会真的把消息发出去的动作（其余动作一律不加延迟）
 SEND_ACTIONS = frozenset(

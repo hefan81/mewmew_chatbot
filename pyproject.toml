@@ -1,3 +1,7 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "nbot"
 version = "0.1.0"
@@ -6,6 +10,7 @@ readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "MIT" }
 dependencies = [
+    "ncatbot5>=5.5.7",
     "openai>=1.0",
     "requests>=2.31",
     "aiohttp>=3.9",
@@ -30,6 +35,10 @@ addopts = "-q"
 markers = [
     "live: 需要真实外部服务或 API key 的测试（默认跳过）",
 ]
+
+[tool.setuptools.packages.find]
+include = ["plugins*", "bridge*"]
+namespaces = true
 
 [tool.ruff]
 target-version = "py312"

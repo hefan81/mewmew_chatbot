@@ -179,7 +179,7 @@ def slice_mp3(
         cmd += ["-t", f"{duration:.3f}"]
     cmd += ["-acodec", "libmp3lame", "-b:a", bitrate, "-ar", "44100", dst]
     try:
-        p = _run(cmd, timeout=180)
+        _run(cmd, timeout=180)
         return os.path.isfile(dst) and os.path.getsize(dst) > 1024
     except Exception:
         return False

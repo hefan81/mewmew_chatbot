@@ -1,0 +1,117 @@
+# 架构说明
+
+本仓库是 NcatBot 5.x 上的插件集合，核心是 `plugins/darling_chat`。重构后的原则是：
+
+- 插件入口只负责配置默认值、初始化运行状态和组合混入类。
+- 业务方法按职责拆成 `Mixin`，共享同一个插件实例上的 `self.data`、`self.config`、`self.api` 等属性。
+- 纯函数和独立管理器放到普通模块，方便单测，不依赖插件生命周期。
+- 对插件外部保持 `plugins.darling_chat.main` 的旧导入路径，兼容 `__all__` 重新导出。
+
+## 目录结构
+
+```text
+plugins/
+  darling_chat/          核心聊天插件
+    main.py              入口：默认配置、on_load、DarlingChatPlugin 组合
+    common.py            公共常量与小工具
+    text_utils.py        文本纯函数
+    reminders.py         ReminderManager（提醒持久化与调度）
+    ai_client.py         大模型/视觉模型客户端与调用
+    code_runner.py       代码运行器
+    state.py             StateMixin：历史、引用、群成员等状态
+    messaging.py         MessagingMixin：发送文本/图片/语音、读消息
+    meme.py              MemeMixin：表情包选择与发送
+    buffering.py         BufferingMixin：活跃期消息防抖合并
+    unlimited.py         UnlimitedMixin：解除限制模式与控制文件
+    speech.py            SpeechMixin：发言频率预算与在途会话
+    context.py           ContextMixin：回复前上下文拼装
+    handlers.py          HandlersMixin：群聊/私聊/戳一戳事件入口
+  rvc_cover/             RVC 翻唱插件
+  meme_maker/            表情包合成插件
+bridge/
+  msg_registry.py        出站消息登记（引用机器人自己消息时使用）
+  humanize_delay.py      出站消息随机延迟补丁
+  infinite_reconnect.py  WebSocket 重连次数补丁
+tests/
+  conftest.py            测试导入路径与旧脚本隔离
+  test_*.py              当前 pytest 基线
+  _legacy/               重构前脚本，仅作参考，不参与收集
+docs/
+  ARCHITECTURE.md        本文档
+```
+
+## darling_chat 的组合方式
+
+```python
+class DarlingChatPlugin(
+    StateMixin,
+    MessagingMixin,
+    MemeMixin,
+    BufferingMixin,
+    UnlimitedMixin,
+    SpeechMixin,
+    ContextMixin,
+    HandlersMixin,
+    NcatBotPlugin,
+):
+    ...
+```
+
+所有 Mixin 都假定自己是插件类的一部分，方法内部直接使用 `self`。它们之间不存在互相持有实例的关系。
+`tests/test_plugin_structure.py` 会检查：
+
+- 8 个 Mixin 都在 `DarlingChatPlugin` 的 MRO 中；
+- 三个事件监听都经过 registrar 注册；
+- Mixin 之间没有同名方法互相覆盖；
+- `main.__all__` 的旧导出仍然存在；
+- `manifest.toml` 的 `name` / `version` 与类属性一致。
+
+### 各 Mixin 的主要职责
+
+| Mixin | 方法数 | 主要内容 |
+| --- | ---: | --- |
+| `StateMixin` | 22 | 聊天历史读写/裁剪、消息字段解析、引用消息查询、群成员与群名缓存、离线消息补录 |
+| `MessagingMixin` | 13 | 文本分段发送、图片/生成图/语音发送、引用消息转文本、转发内容解析、代码运行触发 |
+| `MemeMixin` | 11 | 表情包目录索引、名字匹配、频控、表情包发送、问句兜底回答 |
+| `BufferingMixin` | 4 | 活跃期同用户连续消息的防抖合并与延迟刷新 |
+| `UnlimitedMixin` | 19 | 解除限制模式开关、`unlimited_control.yaml` 读写、群级状态持久化 |
+| `SpeechMixin` | 15 | 发言预算、硬上限、会话在途状态、困难任务进度提示、发言名额预占 |
+| `ContextMixin` | 24 | 回复前上下文拼装：历史、链接正文、黑话、图片暂存/描述、复读 |
+| `HandlersMixin` | 5 | 群聊/私聊/戳一戳入口和戳一戳应答 |
+
+## 一次群聊回复的大致链路
+
+1. `HandlersMixin.on_group_message` 收到 `GroupMessageEvent`。
+2. 入口做过滤、触发条件判断，并交给 `ContextMixin._prepare_reply` 准备上下文。
+3. `StateMixin` 负责记录历史、解析引用消息、读取群成员和群名缓存。
+4. `ContextMixin` 补充链接正文、黑话、用户近期上下文、暂存图片等动态内容。
+5. `ai_client` 发起模型调用；需要工具调用时走 `chat_with_tools` 等接口。
+6. 结果经过 `SpeechMixin` 的发言预算、`UnlimitedMixin` 的群模式判断，再由 `MessagingMixin` 分段发送。
+7. `MemeMixin` 可能在回复中插入表情包；`BufferingMixin` 负责活跃期消息合并。
+
+## 模块依赖与导入约束
+
+- 本仓库依赖 **NcatBot 5.5.7**（PyPI 包名 `ncatbot5`）。旧包 `ncatbot`（4.x）与 5.x 共用 `ncatbot` 顶级包，不能同时安装。
+- NcatBot 5.5.7 的 `ncatbot.core` 与 `ncatbot.plugin` 存在循环导入。`main.py` 在导入 `NcatBotPlugin` 之前先执行 `import ncatbot.core`；测试里如果直接写 `from ncatbot.plugin import ...`，可能在没有先导入插件入口时触发循环导入。
+- `plugins/darling_chat/state.py`、`humanize_delay.py` 等会 `import msg_registry`。运行和测试时需要让 `bridge/` 位于 `sys.path`；测试由 `tests/conftest.py` 自动处理。
+- 运行插件时，需要把 `plugins/` 和 `bridge/` 放到 NcatBot 能加载的工作目录中。仓库中的 `<repo>\NcatBot\plugins\darling_chat` 可能是另一份旧副本，修改本仓库不会自动同步过去，部署前需要确认加载目录。
+- 配置与密钥不进入版本库：`config.yaml`、`.env*`、`**/data/`、日志和模型文件都在 `.gitignore` 中。
+
+## 测试与质量命令
+
+```bash
+python -m pytest
+python -m ruff check .
+python -m ruff check . --select I
+```
+
+当前基线：
+
+- `pytest`：88 项通过；
+- `ruff check .`：通过；
+- `tests/_legacy/` 保留旧脚本，但由 `conftest.py` 排除在 pytest 收集之外。
+
+## 后续文档
+
+- `docs/EVAL.md`：评测数据集、指标与报告格式（待补充）。
+- 脱敏规则与发布检查清单（待补充）。

@@ -7,9 +7,8 @@ import os
 import re
 import sys
 import time
-import requests
-from io import BytesIO
 
+import requests
 from ncatbot.core import registrar
 from ncatbot.event.qq import GroupMessageEvent, PrivateMessageEvent
 from ncatbot.plugin import NcatBotPlugin
@@ -22,7 +21,8 @@ _user_site = os.path.expandvars(r'%APPDATA%\Python\Python314\site-packages')
 if os.path.isdir(_user_site) and _user_site not in sys.path:
     sys.path.insert(0, _user_site)
 
-from meme_generator import get_meme, Image as MemeImage
+from meme_generator import Image as MemeImage  # noqa: E402
+from meme_generator import get_meme  # noqa: E402
 
 # 合成方法字典映射（中文到英文）
 MEME_METHODS = {
@@ -164,12 +164,10 @@ class MemeMakerPlugin(NcatBotPlugin):
         if explicit_qq:
             # 显式点名了 QQ 号，引用图也不该抢镜头
             quoted_image_url, quoted_name = None, ""
-        source_label = "quoted"
         display_name = ""
 
         if explicit_qq:
             qq_number = explicit_qq
-            source_label = "explicit"
             avatar_path = self._download_avatar(qq_number)
             if not avatar_path:
                 await self._reply(event, nub, f"这个 QQ 的头像下载失败了喵~{NYA}")
@@ -186,14 +184,11 @@ class MemeMakerPlugin(NcatBotPlugin):
             if pat_bot:
                 # 用 bot 自己的头像（event.self_id 就是机器人 QQ 号）
                 qq_number = str(getattr(event, "self_id", "") or "")
-                source_label = "bot"
                 if not qq_number:
                     qq_number = str(event.user_id)
-                    source_label = "avatar"
             else:
                 # 提取 @ 的 QQ 号，没有则用发送者自己
                 qq_number = self._extract_at_qq(event) or str(event.user_id)
-                source_label = "avatar"
 
             try:
                 int(qq_number)
